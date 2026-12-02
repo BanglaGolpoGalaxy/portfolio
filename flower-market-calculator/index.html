@@ -153,8 +153,25 @@
           <span>📈 গড় এভারেজ:</span>
           <strong id="sumAvg">₹0</strong>
         </div>
-        <div class="total-row highlight">
-          <span>💰 মোট দাম:</span>
+        
+        <!-- Payment Breakdown Boxes -->
+        <div class="payment-breakdown">
+          <div class="pay-box paid">
+            <div class="label">মোট পেমেন্ট</div>
+            <div class="value" id="sumPaid">₹0</div>
+          </div>
+          <div class="pay-box due">
+            <div class="label">মোট বাকি</div>
+            <div class="value" id="sumDue">₹0</div>
+          </div>
+          <div class="pay-box refund">
+            <div class="label">মোট পাবো</div>
+            <div class="value" id="sumRefund">₹0</div>
+          </div>
+        </div>
+
+        <div class="total-row highlight" style="margin-top: 12px;">
+          <span>💰 সর্বমোট দাম:</span>
           <strong id="sumTotal">₹0</strong>
         </div>
       </div>
@@ -166,18 +183,14 @@
     </div>
   </div>
 
-  <!-- ==================== মতামত / ফিডব্যাক সেকশন ==================== -->
-  <div class="feedback-box no-print">
-    <h3>💬 আপনার মতামত দিন</h3>
-    <p>ক্যালকুলেটরটি ব্যবহারে কোনো সমস্যা হচ্ছে বা নতুন কিছু যোগ করতে চান? আমাদের জানান।</p>
-    <button id="openContactBtn" class="btn-feedback">মতামত বা পরামর্শ পাঠান</button>
-  </div>
-
   <!-- ==================== ফুটার ==================== -->
   <footer class="no-print">
     <p>© <span id="year"></span> Made with ❤️ by <strong>Milan Biswas</strong></p>
   </footer>
 </div>
+
+<!-- Floating Feedback Button -->
+<button id="openContactBtn" class="fab-btn" title="মতামত দিন">💬</button>
 
 <!-- Payment Modal -->
 <div class="modal-overlay no-print" id="paymentModal">
@@ -232,6 +245,5 @@
 <div class="toast" id="toast"></div>
 
 <script src="script.js"></script>
-        <a href="https://banglagolpogalaxy.github.io/portfolio/sitemap.html" style="color:#7c5cff; text-decoration:none; margin:0 8px;">🗺️ সাইটম্যাপ</a>
 </body>
-  </html>
+</html>
