@@ -83,10 +83,19 @@ input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
 .history-empty { text-align: center; padding: 20px 10px; color: #94a3b8; font-size: 12px; display: none; }
 .history-empty .empty-icon { font-size: 30px; display: block; margin-bottom: 6px; opacity: 0.5; }
 
-/* Totals */
+/* Totals & Breakdown */
 .history-totals { margin-top: 12px; padding-top: 12px; border-top: 2px dashed #e2e8f0; display: none; }
 .total-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 12px; font-weight: 700; color: #475569; }
 .total-row strong { font-size: 14px; color: #1e1b4b; }
+
+.payment-breakdown { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.pay-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 4px; text-align: center; }
+.pay-box .label { font-size: 9.5px; color: #64748b; font-weight: 700; margin-bottom: 2px; }
+.pay-box .value { font-size: 13px; font-weight: 800; }
+.pay-box.paid .value { color: #047857; }
+.pay-box.due .value { color: #b45309; }
+.pay-box.refund .value { color: #1e40af; }
+
 .total-row.highlight { margin-top: 8px; padding: 10px 12px; background: linear-gradient(135deg, #1e1b4b, #0f172a); border: 1px solid rgba(251, 191, 36, 0.35); border-radius: 10px; color: #fcd34d; }
 .total-row.highlight strong { font-size: 18px; color: #fde68a; }
 
@@ -99,28 +108,33 @@ input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
 .print-only-title { display: none; text-align: center; margin-bottom: 16px; }
 .print-date { display: none; }
 
-/* Feedback Box */
-.feedback-box {
-  margin-top: 20px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 12px; padding: 15px; text-align: center; color: #c7d2fe;
-}
-.feedback-box h3 { font-size: 14px; margin-bottom: 5px; color: #f8fafc; }
-.feedback-box p { font-size: 11.5px; margin-bottom: 12px; opacity: 0.8; }
-.btn-feedback {
-  background: linear-gradient(135deg, #4f46e5, #3730a3); color: #fff; border: none;
-  padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 700;
-  cursor: pointer; font-family: inherit; transition: 0.2s;
-}
-.btn-feedback:hover { transform: scale(1.05); }
-
 /* Footer */
 footer { text-align: center; margin-top: 20px; color: rgba(199, 210, 254, 0.5); font-size: 12px; }
 footer strong { color: #c7d2fe; }
 
-/* Modal */
-.modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(6px); opacity: 0; visibility: hidden; transition: 0.25s; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 15px; }
+/* Floating Action Button (FAB) */
+.fab-btn {
+  position: fixed; bottom: 20px; right: 15px;
+  width: 46px; height: 46px; border-radius: 50%;
+  background: linear-gradient(135deg, #4f46e5, #3730a3);
+  color: white; font-size: 20px; border: none;
+  box-shadow: 0 4px 15px rgba(79, 70, 229, 0.5);
+  cursor: pointer; z-index: 150;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.2s;
+}
+.fab-btn:active { transform: scale(0.9); }
+
+/* Payment Modal */
+.modal-overlay { 
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(6px); 
+  opacity: 0; visibility: hidden; transition: 0.25s; z-index: 200; 
+  display: flex; align-items: flex-start; justify-content: center; 
+  padding: 10vh 15px 15px; /* উপরের দিকে সরিয়ে দিলাম যাতে কিবোর্ডে ঢাকা না পড়ে */
+  overflow-y: auto;
+}
 .modal-overlay.show { opacity: 1; visibility: visible; }
-.modal { background: #fff; width: 100%; max-width: 360px; border-radius: 16px; padding: 16px; transform: scale(0.9); opacity: 0; transition: 0.25s; box-shadow: 0 20px 50px -10px rgba(0,0,0,0.4); }
+.modal { background: #fff; width: 100%; max-width: 360px; border-radius: 16px; padding: 16px; transform: scale(0.9); opacity: 0; transition: 0.25s; box-shadow: 0 20px 50px -10px rgba(0,0,0,0.4); margin: auto 0; }
 .modal-overlay.show .modal { transform: scale(1); opacity: 1; }
 
 .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
@@ -147,9 +161,9 @@ footer strong { color: #c7d2fe; }
 .btn-modal-save { background: linear-gradient(135deg, #4f46e5, #3730a3); color: #fff; }
 
 /* Contact Modal */
-.contact-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); display: flex; align-items: center; justify-content: center; z-index: 300; visibility: hidden; opacity: 0; transition: 0.3s; }
+.contact-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); display: flex; align-items: center; justify-content: center; z-index: 300; visibility: hidden; opacity: 0; transition: 0.3s; padding: 15px; }
 .contact-modal.show { visibility: visible; opacity: 1; }
-.contact-box { background: #fff; border-radius: 20px; padding: 24px; max-width: 400px; width: 90%; position: relative; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+.contact-box { background: #fff; border-radius: 20px; padding: 24px; max-width: 400px; width: 100%; position: relative; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
 .contact-box h3 { color: #1e1b4b; margin-bottom: 15px; font-size: 16px; }
 .contact-box .close-btn { position: absolute; top: 12px; right: 16px; background: none; border: none; color: #64748b; font-size: 24px; cursor: pointer; }
 .contact-box input, .contact-box textarea { width: 100%; padding: 10px; margin: 6px 0 12px; background: #f1f5f9; border: 1.5px solid #cbd5e1; border-radius: 8px; color: #0f172a; font-family: inherit; font-size: 14px; }
@@ -161,7 +175,7 @@ footer strong { color: #c7d2fe; }
 
 @media print {
   body { background: #fff !important; padding: 10px !important; color: #000 !important; }
-  .header, .tabs, .hint, .btn-clear-history, .btn-row-menu, .menu-cell, .modal-overlay, .toast, .history-actions, .btn-action, .feedback-box, footer, .contact-modal { display: none !important; }
+  .header, .tabs, .hint, .btn-clear-history, .btn-row-menu, .menu-cell, .modal-overlay, .toast, .history-actions, .btn-action, .feedback-box, footer, .contact-modal, .fab-btn { display: none !important; }
   #calcView { display: none !important; }
   #historyView { display: block !important; }
   .print-only-title { display: block !important; }
@@ -173,4 +187,6 @@ footer strong { color: #c7d2fe; }
   .total-row, .total-row strong { color: #000 !important; }
   .total-row.highlight { background: #eee !important; border: 1px solid #000 !important; color: #000 !important; }
   .total-row.highlight strong { color: #000 !important; -webkit-text-fill-color: #000 !important; background: none !important; }
-                                    }
+  .payment-breakdown { border: 1px solid #999 !important; background: #fff !important; }
+  .pay-box { border: 1px solid #ccc !important; }
+}
