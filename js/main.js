@@ -370,6 +370,14 @@ const projects = [
     tech: ["HTML", "CSS", "JS", "Bilingual"]
   },
   {
+    title: "🌻 ফুল বাজার ক্যালকুলেটর (Flower Market Calculator)",
+    description: "ফুল ব্যবসায়ীদের জন্য সহজ ও নির্ভুল ওজন ও দাম হিসাব করার ক্যালকুলেটর। পাকা ওজন, বর্জ্য বাদ এবং পেমেন্ট ট্র্যাকিং সুবিধা সহ।",
+    image: "flower-market-calculator/icons/icon-512.png",
+    link: "flower-market-calculator/index.html",
+    btnText: "ব্যবহার করুন →",
+    tech: ["HTML", "CSS", "JS", "PWA"]
+  },
+  {
     title: "🧮 Super Calculator Tool",
     description: "All-in-1 calculator: Flower market, EMI, BMI, Age, length, weight, volume, temperature, Profit-Loss.",
     image: "images/super_calculator.jpg",
