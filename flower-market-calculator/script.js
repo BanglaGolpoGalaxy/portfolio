@@ -184,12 +184,27 @@ function renderHistory() {
   clearBtn.disabled = false;
 
   let totalFinal = 0;
-  let totalPrice = 0;
+  let sumTotalPrice = 0;
+  let sumPaid = 0;
+  let sumDue = 0;
+  let sumRefund = 0;
 
   bodyEl.innerHTML = arr.map((h, i) => {
     const st = getStatus(h);
+    const total = Number(h.totalPrice);
+    const received = h.received !== undefined ? Number(h.received) : total;
+    
+    // Summaries calculation
     totalFinal += Number(h.finalWeight);
-    totalPrice += Number(h.totalPrice);
+    sumTotalPrice += total;
+    if (received >= total) {
+      sumPaid += total;
+      if (received > total) sumRefund += (received - total);
+    } else {
+      sumPaid += received;
+      sumDue += (total - received);
+    }
+
     return `
       <tr>
         <td style="color: #64748b;">${arr.length - i}</td>
@@ -209,11 +224,16 @@ function renderHistory() {
     `;
   }).join('');
 
-  const avg = totalFinal > 0 ? (totalPrice / totalFinal) : 0;
+  const avg = totalFinal > 0 ? (sumTotalPrice / totalFinal) : 0;
   
   $('#sumWeight').textContent = formatNum(totalFinal, 2) + ' কেজি';
   $('#sumAvg').textContent = '₹' + formatNum(avg, 2);
-  $('#sumTotal').textContent = '₹' + formatNum(totalPrice, 0);
+  $('#sumTotal').textContent = '₹' + formatNum(sumTotalPrice, 0);
+  
+  // Render new breakdown boxes
+  $('#sumPaid').textContent = '₹' + formatNum(sumPaid, 0);
+  $('#sumDue').textContent = '₹' + formatNum(sumDue, 0);
+  $('#sumRefund').textContent = '₹' + formatNum(sumRefund, 0);
 
   const minTs = Math.min(...arr.map(h => h.timestamp));
   const maxTs = Math.max(...arr.map(h => h.timestamp));
@@ -358,6 +378,13 @@ $('#btnShareWA').addEventListener('click', () => {
   text += `⚖️ Total Wt: ${$('#sumWeight').textContent}\n`;
   text += `📈 Average: ${$('#sumAvg').textContent}\n`;
   text += `💰 *Grand Total: ${$('#sumTotal').textContent}*\n`;
+  text += `💵 Paid: ${$('#sumPaid').textContent}\n`;
+  if (Number($('#sumDue').textContent.replace('₹','').replace(/,/g,'')) > 0) {
+      text += `⚠️ Due: ${$('#sumDue').textContent}\n`;
+  }
+  if (Number($('#sumRefund').textContent.replace('₹','').replace(/,/g,'')) > 0) {
+      text += `🔄 Refund: ${$('#sumRefund').textContent}\n`;
+  }
   text += `➖➖➖➖➖➖➖➖➖➖\n\n`;
   text += `_ফুল বাজার ক্যালকুলেটর_`;
 
