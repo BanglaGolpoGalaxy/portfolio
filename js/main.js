@@ -132,153 +132,149 @@ function animateCounter(el) {
 }
 
 const statsSection = document.getElementById("statsSection");
-if (statsSection) {
-  const obs = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting && !countersStarted) {
-          countersStarted = true;
-          counters.forEach((c) => animateCounter(c));
-          obs.unobserve(statsSection);
-        }
-      });
-    },
-    { threshold: 0.35 }
-  );
-  obs.observe(statsSection);
-}
+const obs = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting && !countersStarted) {
+        countersStarted = true;
+        counters.forEach((c) => animateCounter(c));
+        obs.unobserve(statsSection);
+      }
+    });
+  },
+  { threshold: 0.35 }
+);
+obs.observe(statsSection);
 
 // ============================================================
 // THREE.JS – 3D
 // ============================================================
 const container = document.getElementById("three-container");
-if (container && typeof THREE !== 'undefined') {
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(
-    50,
-    container.clientWidth / container.clientHeight,
-    0.1,
-    1000
-  );
-  camera.position.z = 6.5;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(
+  50,
+  container.clientWidth / container.clientHeight,
+  0.1,
+  1000
+);
+camera.position.z = 6.5;
 
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(container.clientWidth, container.clientHeight);
-  container.appendChild(renderer.domElement);
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(container.clientWidth, container.clientHeight);
+container.appendChild(renderer.domElement);
 
-  // Lighting
-  scene.add(new THREE.AmbientLight(0xffffff, 0.9));
-  const light1 = new THREE.PointLight(0x7c5cff, 2.5, 15);
-  light1.position.set(3, 3, 5);
-  scene.add(light1);
-  const light2 = new THREE.PointLight(0x3b82f6, 2, 15);
-  light2.position.set(-3, -2, 5);
-  scene.add(light2);
+// Lighting
+scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+const light1 = new THREE.PointLight(0x7c5cff, 2.5, 15);
+light1.position.set(3, 3, 5);
+scene.add(light1);
+const light2 = new THREE.PointLight(0x3b82f6, 2, 15);
+light2.position.set(-3, -2, 5);
+scene.add(light2);
 
-  // Logos data
-  const techList = [
-    { name: "React", color: "#61DAFB", pos: [-1.8, 1.6, 0] },
-    { name: "Node.js", color: "#5FA04E", pos: [0, 2.2, 0] },
-    { name: "Next.js", color: "#FFFFFF", pos: [1.8, 1.6, 0] },
-    { name: "Express", color: "#FFFFFF", pos: [-2.0, 0, 0] },
-    { name: "MongoDB", color: "#47A248", pos: [2.0, 0, 0] },
-    { name: "Tailwind", color: "#06B6D4", pos: [-1.4, -1.6, 0] },
-    { name: "JavaScript", color: "#F7DF1E", pos: [1.4, -1.6, 0] }
-  ];
+// Logos data
+const techList = [
+  { name: "React", color: "#61DAFB", pos: [-1.8, 1.6, 0] },
+  { name: "Node.js", color: "#5FA04E", pos: [0, 2.2, 0] },
+  { name: "Next.js", color: "#FFFFFF", pos: [1.8, 1.6, 0] },
+  { name: "Express", color: "#FFFFFF", pos: [-2.0, 0, 0] },
+  { name: "MongoDB", color: "#47A248", pos: [2.0, 0, 0] },
+  { name: "Tailwind", color: "#06B6D4", pos: [-1.4, -1.6, 0] },
+  { name: "JavaScript", color: "#F7DF1E", pos: [1.4, -1.6, 0] }
+];
 
-  // Canvas Texture for logos
-  function createLogoTexture(tech) {
-    const canvas = document.createElement("canvas");
-    canvas.width = 128;
-    canvas.height = 128;
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, 128, 128);
-    ctx.fillStyle = tech.color;
-    ctx.font = "bold 60px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(tech.name.charAt(0), 64, 64);
-    ctx.font = "bold 14px Arial";
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(tech.name, 64, 110);
-    return new THREE.CanvasTexture(canvas);
-  }
-
-  const techObjects = [];
-  techList.forEach((tech, idx) => {
-    const group = new THREE.Group();
-    group.position.set(tech.pos[0], tech.pos[1], tech.pos[2]);
-
-    const geo = new THREE.IcosahedronGeometry(0.45, 1);
-    const mat = new THREE.MeshStandardMaterial({
-      color: 0x7c5cff,
-      emissive: 0x4a2fc4,
-      emissiveIntensity: 0.3,
-      metalness: 0.6,
-      roughness: 0.2
-    });
-    const mesh = new THREE.Mesh(geo, mat);
-    group.add(mesh);
-
-    const logoTexture = createLogoTexture(tech);
-    const spriteMat = new THREE.SpriteMaterial({
-      map: logoTexture,
-      transparent: true,
-      depthTest: false,
-      opacity: 0.9
-    });
-    const sprite = new THREE.Sprite(spriteMat);
-    sprite.scale.set(0.8, 0.8, 1);
-    sprite.position.z = 0.55;
-    group.add(sprite);
-
-    scene.add(group);
-    techObjects.push({ group, mesh, idx, baseX: tech.pos[0], baseY: tech.pos[1] });
-  });
-
-  // Mouse
-  const mouse = new THREE.Vector2(0, 0);
-  const targetMouse = new THREE.Vector2(0, 0);
-  window.addEventListener("mousemove", (e) => {
-    targetMouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-    targetMouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
-  });
-
-  // Animation
-  const clock = new THREE.Clock();
-
-  function animate() {
-    requestAnimationFrame(animate);
-    const t = clock.getElapsedTime();
-
-    mouse.x += (targetMouse.x - mouse.x) * 0.05;
-    mouse.y += (targetMouse.y - mouse.y) * 0.05;
-
-    techObjects.forEach((item) => {
-      item.group.position.y = item.baseY + Math.sin(t * 1.2 + item.idx) * 0.1;
-      item.mesh.rotation.x += 0.005;
-      item.mesh.rotation.y += 0.008;
-      item.group.position.x = item.baseX + mouse.x * 0.1;
-      item.group.rotation.y = mouse.x * 0.06;
-      item.group.rotation.x = mouse.y * 0.04;
-    });
-
-    scene.rotation.y += (mouse.x * 0.03 - scene.rotation.y) * 0.02;
-    scene.rotation.x += (mouse.y * 0.02 - scene.rotation.x) * 0.02;
-
-    renderer.render(scene, camera);
-  }
-  animate();
-
-  window.addEventListener("resize", () => {
-    const w = container.clientWidth,
-      h = container.clientHeight;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h);
-  });
+// Canvas Texture for logos
+function createLogoTexture(tech) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, 128, 128);
+  ctx.fillStyle = tech.color;
+  ctx.font = "bold 60px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(tech.name.charAt(0), 64, 64);
+  ctx.font = "bold 14px Arial";
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(tech.name, 64, 110);
+  return new THREE.CanvasTexture(canvas);
 }
+
+const techObjects = [];
+techList.forEach((tech, idx) => {
+  const group = new THREE.Group();
+  group.position.set(tech.pos[0], tech.pos[1], tech.pos[2]);
+
+  const geo = new THREE.IcosahedronGeometry(0.45, 1);
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x7c5cff,
+    emissive: 0x4a2fc4,
+    emissiveIntensity: 0.3,
+    metalness: 0.6,
+    roughness: 0.2
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  group.add(mesh);
+
+  const logoTexture = createLogoTexture(tech);
+  const spriteMat = new THREE.SpriteMaterial({
+    map: logoTexture,
+    transparent: true,
+    depthTest: false,
+    opacity: 0.9
+  });
+  const sprite = new THREE.Sprite(spriteMat);
+  sprite.scale.set(0.8, 0.8, 1);
+  sprite.position.z = 0.55;
+  group.add(sprite);
+
+  scene.add(group);
+  techObjects.push({ group, mesh, idx, baseX: tech.pos[0], baseY: tech.pos[1] });
+});
+
+// Mouse
+const mouse = new THREE.Vector2(0, 0);
+const targetMouse = new THREE.Vector2(0, 0);
+window.addEventListener("mousemove", (e) => {
+  targetMouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+  targetMouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+});
+
+// Animation
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  mouse.x += (targetMouse.x - mouse.x) * 0.05;
+  mouse.y += (targetMouse.y - mouse.y) * 0.05;
+
+  techObjects.forEach((item) => {
+    item.group.position.y = item.baseY + Math.sin(t * 1.2 + item.idx) * 0.1;
+    item.mesh.rotation.x += 0.005;
+    item.mesh.rotation.y += 0.008;
+    item.group.position.x = item.baseX + mouse.x * 0.1;
+    item.group.rotation.y = mouse.x * 0.06;
+    item.group.rotation.x = mouse.y * 0.04;
+  });
+
+  scene.rotation.y += (mouse.x * 0.03 - scene.rotation.y) * 0.02;
+  scene.rotation.x += (mouse.y * 0.02 - scene.rotation.x) * 0.02;
+
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener("resize", () => {
+  const w = container.clientWidth,
+    h = container.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+});
 
 // ============================================================
 // EXPERIENCE DATA
@@ -293,18 +289,16 @@ const experiences = [
 ];
 
 const expGrid = document.getElementById("experienceGrid");
-if (expGrid) {
-  experiences.forEach((exp, index) => {
-    const card = document.createElement("div");
-    card.className = `exp-card exp-${index + 1}`;
-    card.innerHTML = `
-      <h3>${exp.title}</h3>
-      <div class="job-date">${exp.date}</div>
-      <ul>${exp.details.map(d => `<li>${d}</li>`).join("")}</ul>
-    `;
-    expGrid.appendChild(card);
-  });
-}
+experiences.forEach((exp, index) => {
+  const card = document.createElement("div");
+  card.className = `exp-card exp-${index + 1}`;
+  card.innerHTML = `
+    <h3>${exp.title}</h3>
+    <div class="job-date">${exp.date}</div>
+    <ul>${exp.details.map(d => `<li>${d}</li>`).join("")}</ul>
+  `;
+  expGrid.appendChild(card);
+});
 
 // ============================================================
 // SKILLS
@@ -326,18 +320,16 @@ const skills = [
 ];
 
 const skillGrid = document.getElementById("skillsGrid");
-if (skillGrid) {
-  skills.forEach(s => {
-    const card = document.createElement("div");
-    card.className = "skill-card";
-    card.innerHTML = `
-      <img src="${s.icon}" alt="${s.name}">
-      <strong>${s.name}</strong>
-      <span>${s.label}</span>
-    `;
-    skillGrid.appendChild(card);
-  });
-}
+skills.forEach(s => {
+  const card = document.createElement("div");
+  card.className = "skill-card";
+  card.innerHTML = `
+    <img src="${s.icon}" alt="${s.name}">
+    <strong>${s.name}</strong>
+    <span>${s.label}</span>
+  `;
+  skillGrid.appendChild(card);
+});
 
 // ============================================================
 // PROJECT & BLOG DATA
@@ -384,14 +376,6 @@ const projects = [
     link: "super_calculator/index.html",
     btnText: "Use Calculator →",
     tech: ["HTML", "CSS", "JS"]
-  },
-  {
-    title: "🌻 ফুল বাজার ক্যালকুলেটর (Flower Market Calculator)",
-    description: "ফুল ব্যবসায়ীদের জন্য সহজ ও নির্ভুল ওজন ও দাম হিসাব করার ক্যালকুলেটর। পাকা ওজন, বর্জ্য বাদ এবং পেমেন্ট ট্র্যাকিং সুবিধা সহ।",
-    image: "flower-market-calculator/icons/icon-512.png",
-    link: "flower-market-calculator/index.html",
-    btnText: "ব্যবহার করুন →",
-    tech: ["HTML", "CSS", "JS", "PWA"]
   },
   {
     title: "🎯 Exam Guide India",
@@ -470,13 +454,13 @@ const blogPosts = [
     link: "blog/aadim_vault_index.html"
   },
   {
-    title: "MongoDB দিয়ে আপনার ওয়েবসাইটকে স্মার্ট করা",
-    excerpt: "MongoDB অ্যাকাউন্ট তৈরি, ক্লাস্টার সেটআপ, ইউজার তৈরি, নেটওয়ার্ক অ্যাক্সেস এবং Node.js প্রোজেক্টে সংযোগ – সম্পূর্ণ ফ্রি টিউটোরিয়াল।",
-    readTime: "20 min read",
-    languages: "🌐 বাংলা · English",
-    image: "blog/images/mongodb.jpg",
-    link: "blog/mongodb-tutorial.html"
-  }
+  title: "MongoDB দিয়ে আপনার ওয়েবসাইটকে স্মার্ট করা",
+  excerpt: "MongoDB অ্যাকাউন্ট তৈরি, ক্লাস্টার সেটআপ, ইউজার তৈরি, নেটওয়ার্ক অ্যাক্সেস এবং Node.js প্রোজেক্টে সংযোগ – সম্পূর্ণ ফ্রি টিউটোরিয়াল।",
+  readTime: "20 min read",
+  languages: "🌐 বাংলা · English",
+  image: "blog/images/mongodb.jpg",
+  link: "blog/mongodb-tutorial.html"
+}
 ];
 
 // ============================================================
