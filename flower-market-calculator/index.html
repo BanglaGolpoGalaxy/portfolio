@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b0f19">
+  
+  <!-- SEO Meta Tags -->
+  <title>ফুল বাজার ক্যালকুলেটর | Flower Market Calculator</title>
+  <meta name="description" content="ফুল ব্যবসায়ীদের জন্য সহজ ও নির্ভুল ওজন ও দাম হিসাব করার ক্যালকুলেটর। পাকা ওজন, বর্জ্য বাদ এবং লাভ-ক্ষতির হিসাব রাখুন সহজেই।">
+  <meta name="keywords" content="ফুল বাজার ক্যালকুলেটর, Flower Market Calculator, ফুলের ওজন হিসাব, ফুলের দাম, Rajani Calculator, Genda Calculator">
+  <meta name="author" content="Milan Biswas">
+  <meta name="robots" content="index, follow">
+  
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://banglagolpogalaxy.github.io/portfolio/flower-market-calculator/">
+  <meta property="og:title" content="ফুল বাজার ক্যালকুলেটর | Flower Market Calculator">
+  <meta property="og:description" content="ফুল ব্যবসায়ীদের জন্য সহজ ও নির্ভুল ওজন ও দাম হিসাব করার ক্যালকুলেটর।">
+  <meta property="og:site_name" content="Milan Biswas Projects">
+  
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:title" content="ফুল বাজার ক্যালকুলেটর">
+  <meta property="twitter:description" content="ফুল ব্যবসায়ীদের জন্য সহজ ও নির্ভুল ওজন ও দাম হিসাব করার ক্যালকুলেটর।">
+  
+  <link rel="canonical" href="https://banglagolpogalaxy.github.io/portfolio/flower-market-calculator/">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DQ4HS2936B"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-DQ4HS2936B');
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1><span class="emoji">🌻</span> <span class="title-text">ফুল বাজার ক্যালকুলেটর</span></h1>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-view="calc">🧮 হিসাব</button>
+    <button class="tab" data-view="history">
+      📜 হিস্ট্রি <span class="tab-badge" id="historyCount">0</span>
+    </button>
+  </div>
+
+  <!-- ==================== হিসাব ভিউ ==================== -->
+  <div class="view active" id="calcView">
+    <div class="card">
+      <div class="input-group" style="margin-bottom: 8px;">
+        <label>👤 নাম (ঐচ্ছিক)</label>
+        <input type="text" id="personName" placeholder="নাম লিখুন..." style="width: 100%; padding: 8px 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 14px; background: #f1f5f9; color: #0f172a;">
+      </div>
+
+      <div class="inputs">
+        <div class="input-group">
+          <label>⚖️ মোট ওজন (কেজি)</label>
+          <input type="number" id="rawWeight" step="any" min="0" placeholder="0" inputmode="decimal">
+        </div>
+        <div class="input-group">
+          <label>💵 দাম/কেজি (₹)</label>
+          <input type="number" id="rate" step="any" min="0" placeholder="0" inputmode="decimal">
+        </div>
+        <div class="input-group">
+          <label>🛍️ ব্যাগ ওজন (গ্রাম)</label>
+          <input type="number" id="bagWeight" step="any" min="0" placeholder="0" inputmode="decimal">
+        </div>
+        <div class="input-group">
+          <label>🍂 বর্জ্য (গ্রাম/কেজি)</label>
+          <input type="number" id="waste" step="any" min="0" placeholder="0" inputmode="decimal">
+        </div>
+      </div>
+
+      <button class="btn-calc" id="btnCalculate">🧮 হিসাব করুন</button>
+      <button class="btn-clear" id="btnClear">🗑️ ক্লিয়ার</button>
+
+      <div class="results" id="resultsBox">
+        <div class="results-title">📊 ফলাফল</div>
+        <div class="result-grid">
+          <div class="result-item">
+            <div class="label">➖ বাদ গেল</div>
+            <div class="value" id="resDeduct">0 কেজি</div>
+          </div>
+          <div class="result-item">
+            <div class="label">✅ প্রকৃত ওজন</div>
+            <div class="value" id="resFinalWeight">0 কেজি</div>
+          </div>
+          <div class="result-total">
+            <div class="label">💰 মোট দাম</div>
+            <div class="value" id="resTotal">₹0</div>
+          </div>
+        </div>
+        <button class="btn-save" id="btnSave">✔ হিস্ট্রিতে যোগ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== হিস্ট্রি ভিউ ==================== -->
+  <div class="view" id="historyView">
+    <div class="print-only-title">
+      <h1>🌻 ফুল বাজার হিসাব</h1>
+      <p id="printMeta"></p>
+    </div>
+
+    <div class="card">
+      <div class="history-header">
+        <h2>📜 হিসাবের ইতিহাস</h2>
+        <button class="btn-clear-history" id="btnClearHistory" disabled>সব মুছুন</button>
+      </div>
+
+      <div class="history-empty" id="emptyHistory">
+        <span class="empty-icon">📭</span> কোনো ডেটা পাওয়া যায়নি
+      </div>
+
+      <div class="history-table-wrap" id="tableWrapper" style="display:none;">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th style="width: 25px;">ক্র.</th>
+              <th style="text-align: left; padding-left: 4px;">নাম</th>
+              <th>কাঁচা</th>
+              <th>পাকা</th>
+              <th>রেট</th>
+              <th>দাম</th>
+              <th class="no-print" style="width: 25px;"></th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+
+      <div class="history-totals" id="historyTotals">
+        <div class="total-row">
+          <span>⚖️ মোট পাকা ওজন:</span>
+          <strong id="sumWeight">0 কেজি</strong>
+        </div>
+        <div class="total-row">
+          <span>📈 গড় এভারেজ:</span>
+          <strong id="sumAvg">₹0</strong>
+        </div>
+        <div class="total-row highlight">
+          <span>💰 মোট দাম:</span>
+          <strong id="sumTotal">₹0</strong>
+        </div>
+      </div>
+
+      <div class="history-actions" id="historyActions">
+        <button class="btn-action whatsapp" id="btnShareWA">📤 শেয়ার</button>
+        <button class="btn-action" id="btnPrint" style="border-color: #10b981; color: #10b981;">🖨 প্রিন্ট</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== মতামত / ফিডব্যাক সেকশন ==================== -->
+  <div class="feedback-box no-print">
+    <h3>💬 আপনার মতামত দিন</h3>
+    <p>ক্যালকুলেটরটি ব্যবহারে কোনো সমস্যা হচ্ছে বা নতুন কিছু যোগ করতে চান? আমাদের জানান।</p>
+    <button id="openContactBtn" class="btn-feedback">মতামত বা পরামর্শ পাঠান</button>
+  </div>
+
+  <!-- ==================== ফুটার ==================== -->
+  <footer class="no-print">
+    <p>© <span id="year"></span> Made with ❤️ by <strong>Milan Biswas</strong></p>
+  </footer>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal-overlay no-print" id="paymentModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">💰 পেমেন্ট তথ্য</div>
+      <button class="btn-delete-modal" id="btnDeleteModal" title="Delete">🗑️</button>
+    </div>
+    
+    <div class="form-group" style="margin-bottom: 8px;">
+      <label>নাম</label>
+      <input type="text" id="editName" placeholder="নাম লিখুন">
+    </div>
+
+    <div class="modal-total">
+      <span>মোট দাম</span>
+      <strong id="editTotal">₹0</strong>
+    </div>
+
+    <div class="form-group">
+      <label>টাকা নিল (₹)</label>
+      <input type="number" id="editReceived" step="any" min="0" inputmode="decimal" placeholder="0">
+    </div>
+
+    <div class="modal-remaining due" id="remainingBox">
+      <span id="remainingLabel">স্ট্যাটাস</span>
+      <strong id="remainingAmount">₹0</strong>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" id="btnCloseModal">বাতিল</button>
+      <button class="btn-modal-settle" id="btnSettleModal">মিটিয়ে দিন</button>
+      <button class="btn-modal-save" id="btnSaveModal">সেভ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Contact Modal (Feedback Form) -->
+<div class="contact-modal no-print" id="contactModal">
+  <div class="contact-box">
+    <button class="close-btn" id="closeContactBtn">&times;</button>
+    <h3>📩 যোগাযোগ করুন</h3>
+    <form action="https://formspree.io/f/mpqowyld" method="POST">
+      <input type="text" name="name" placeholder="আপনার নাম" required>
+      <input type="email" name="email" placeholder="ইমেইল (ঐচ্ছিক)">
+      <textarea name="message" rows="4" placeholder="আপনার মতামত বা পরামর্শ লিখুন..." required></textarea>
+      <button type="submit">পাঠিয়ে দিন</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+  </html>
