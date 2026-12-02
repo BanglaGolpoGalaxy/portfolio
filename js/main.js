@@ -378,6 +378,14 @@ const projects = [
     tech: ["HTML", "CSS", "JS"]
   },
   {
+    title: "🌻 ফুল বাজার ক্যালকুলেটর (Flower Market Calculator)",
+    description: "ফুল ব্যবসায়ীদের জন্য সহজ ও নির্ভুল ওজন ও দাম হিসাব করার ক্যালকুলেটর। পাকা ওজন, বর্জ্য বাদ এবং পেমেন্ট ট্র্যাকিং সুবিধা সহ।",
+    image: "flower-market-calculator/icons/icon-512.png",
+    link: "flower-market-calculator/index.html",
+    btnText: "ব্যবহার করুন →",
+    tech: ["HTML", "CSS", "JS", "PWA"]
+  },
+  {
     title: "🎯 Exam Guide India",
     description: "A free exam preparation platform designed to help Indian students and job aspirants with study materials, exam resources, important questions, and useful preparation content.",
     image: "images/exam_guide_india.jpg",
@@ -515,49 +523,4 @@ function populateCards(scrollId, gridId, items, cardFunction) {
   const gridContainer = document.getElementById(gridId);
   if (!scrollContainer || !gridContainer) return;
 
-  const cards = items.map(cardFunction).join("");
-  scrollContainer.innerHTML = cards;
-  gridContainer.innerHTML = cards;
-}
-
-populateCards("projectsScroll", "projectsGrid", projects, createProjectCard);
-populateCards("blogScroll", "blogGrid", blogPosts, createBlogCard);
-
-// ============================================================
-// SEE MORE BUTTONS
-// ============================================================
-function setupMoreButton(buttonId, wrapperId, gridId, allText, backText) {
-  const button = document.getElementById(buttonId);
-  const wrapper = document.getElementById(wrapperId);
-  const grid = document.getElementById(gridId);
-  if (!button || !wrapper || !grid) return;
-
-  const compactWrapper = wrapper.parentElement;
-  let isExpanded = false;
-
-  button.addEventListener("click", function () {
-    isExpanded = !isExpanded;
-    if (compactWrapper) compactWrapper.style.display = isExpanded ? "none" : "block";
-    grid.style.display = isExpanded ? "grid" : "none";
-    button.textContent = isExpanded ? backText : allText;
-  });
-}
-
-setupMoreButton("seeMoreProjects", "projectsScroll", "projectsGrid", "See All Projects →", "← Back to Compact");
-setupMoreButton("seeMoreBlog", "blogScroll", "blogGrid", "See All Posts →", "← Back to Compact");
-
-// ============================================================
-// SMOOTH SCROLL
-// ============================================================
-document.querySelectorAll('a[href^="#"]').forEach(link => {
-  link.addEventListener("click", function (e) {
-    const targetId = this.getAttribute("href");
-    if (targetId && targetId !== "#") {
-      const target = document.querySelector(targetId);
-      if (target) {
-        e.preventDefault();
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }
-  });
-});
+  const cards = items.map(cardFun
