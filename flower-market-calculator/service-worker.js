@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flower-calc-v1';
+const CACHE_NAME = 'flower-calc-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -10,7 +10,7 @@ const ASSETS_TO_CACHE = [
   './icons/icon-512.png'
 ];
 
-// Install Event
+// Install Event: প্রাথমিক ফাইলগুলো ক্যাশে সেভ করা
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -20,7 +20,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Activate Event
+// Activate Event: পুরোনো ক্যাশ ডিলিট করা
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
@@ -36,11 +36,26 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch Event
+// Fetch Event: Network-First Strategy (আগে ইন্টারনেট, পরে অফলাইন ক্যাশ)
 self.addEventListener('fetch', (event) => {
+  // শুধুমাত্র GET রিকোয়েস্ট ক্যাশ করা হবে
+  if (event.request.method !== 'GET') return;
+
   event.respondWith(
-    caches.match(event.request).then((response) => {
-      return response || fetch(event.request);
-    })
+    fetch(event.request)
+      .then((networkResponse) => {
+        // ইন্টারনেট থেকে সফলভাবে ডেটা আসলে তা ক্যাশে আপডেট করে রাখা
+        if (networkResponse && networkResponse.status === 200) {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseClone);
+          });
+        }
+        return networkResponse;
+      })
+      .catch(() => {
+        // ইন্টারনেট না থাকলে বা অফলাইনে থাকলে ক্যাশ থেকে ফাইল দেখানো
+        return caches.match(event.request);
+      })
   );
 });
