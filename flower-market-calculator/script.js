@@ -93,6 +93,7 @@ let toastTimer;
 
 function showToast(msg) {
   const toast = document.getElementById('toast');
+  if (!toast) return;
 
   toast.textContent = msg;
   toast.classList.add('show');
@@ -115,17 +116,35 @@ function hasPendingCalculation() {
   return calculatedData !== null;
 }
 
-function clearPendingCalculation(clearInputs = false) {
+/**
+ * পেন্ডিং হিসাব রিসেট করে।
+ *
+ * @param {boolean} clearInputs - ইনপুট ফিল্ড ক্লিয়ার করবে কি না
+ * @param {boolean} fullClear   - true হলে সব ইনপুট (rate/bag/waste সহ),
+ *                               false হলে শুধু নাম ও কাঁচা ওজন
+ */
+function clearPendingCalculation(clearInputs = false, fullClear = false) {
   calculatedData = null;
+  $('#resultsBox')?.classList.remove('show');
 
-  $('#resultsBox').classList.remove('show');
+  if (!clearInputs) return;
 
-  if (clearInputs) {
-    $('#personName').value = '';
-    $('#rawWeight').value = '';
-    $('#rate').value = '';
-    $('#bagWeight').value = '';
-    $('#waste').value = '';
+  // সবসময় নাম ও কাঁচা ওজন ক্লিয়ার হবে
+  const nameEl = $('#personName');
+  const weightEl = $('#rawWeight');
+
+  if (nameEl) nameEl.value = '';
+  if (weightEl) weightEl.value = '';
+
+  // fullClear হলেই কেবল rate / bag / waste ক্লিয়ার হবে
+  if (fullClear) {
+    const rateEl = $('#rate');
+    const bagEl = $('#bagWeight');
+    const wasteEl = $('#waste');
+
+    if (rateEl) rateEl.value = '';
+    if (bagEl) bagEl.value = '';
+    if (wasteEl) wasteEl.value = '';
   }
 }
 
@@ -136,7 +155,7 @@ function loadHistory() {
   if (!raw) return [];
 
   try {
-    let arr = JSON.parse(raw);
+    const arr = JSON.parse(raw);
 
     if (!Array.isArray(arr)) return [];
 
@@ -171,8 +190,9 @@ function deleteHistory(id) {
 
 function updateHistoryCount() {
   const count = loadHistory().length;
+  const el = $('#historyCount');
 
-  $('#historyCount').textContent = count;
+  if (el) el.textContent = count;
 }
 
 /* ==================== Status Helper ==================== */
@@ -209,132 +229,152 @@ function getStatus(entry) {
 }
 
 /* ==================== Calculator Logic ==================== */
-$('#btnCalculate').addEventListener('click', () => {
+const btnCalculate = $('#btnCalculate');
 
-  // আগের হিসাব নিষ্পত্তি না হলে নতুন হিসাব বন্ধ
-  if (hasPendingCalculation()) {
-    return showToast('আগের হিসাবটি যোগ করুন অথবা বাতিল করুন');
-  }
+if (btnCalculate) {
+  btnCalculate.addEventListener('click', () => {
 
-  const rawWeight = Number($('#rawWeight').value);
-  const rate = Number($('#rate').value);
+    // আগের হিসাব নিষ্পত্তি না হলে নতুন হিসাব বন্ধ
+    if (hasPendingCalculation()) {
+      return showToast('আগের হিসাবটি যোগ করুন অথবা বাতিল করুন');
+    }
 
-  const bagWeightGrams = Number($('#bagWeight').value) || 0;
-  const wasteGramsPerKg = Number($('#waste').value) || 0;
+    const rawWeight = Number($('#rawWeight')?.value);
+    const rate = Number($('#rate')?.value);
 
-  if (rawWeight <= 0 || rate <= 0) {
-    return showToast('⚠️ সঠিক ওজন ও দর দিন');
-  }
+    const bagWeightGrams = Number($('#bagWeight')?.value) || 0;
+    const wasteGramsPerKg = Number($('#waste')?.value) || 0;
 
-  const bagWeightKg = bagWeightGrams / 1000;
-  const wasteKg = (wasteGramsPerKg / 1000) * rawWeight;
+    // NaN / 0 / negative — সব ক্ষেত্রেই ব্লক
+    if (!(rawWeight > 0) || !(rate > 0)) {
+      return showToast('⚠️ সঠিক ওজন ও দর দিন');
+    }
 
-  const totalDeduction = bagWeightKg + wasteKg;
+    const bagWeightKg = bagWeightGrams / 1000;
+    const wasteKg = (wasteGramsPerKg / 1000) * rawWeight;
 
-  const finalWeight = Math.max(
-    0,
-    rawWeight - totalDeduction
-  );
+    const totalDeduction = bagWeightKg + wasteKg;
 
-  const totalPrice = roundToTen(finalWeight * rate);
+    const finalWeight = Math.max(
+      0,
+      rawWeight - totalDeduction
+    );
 
-  if (finalWeight <= 0) {
-    return showToast('⚠️ ব্যাগ ও বর্জ্য মোট ওজনের চেয়ে বেশি!');
-  }
+    const totalPrice = roundToTen(finalWeight * rate);
 
-  calculatedData = {
-    rawWeight,
-    finalWeight,
-    rate,
-    totalPrice,
-    deduction: totalDeduction
-  };
+    if (finalWeight <= 0) {
+      return showToast('⚠️ ব্যাগ ও বর্জ্য মোট ওজনের চেয়ে বেশি!');
+    }
 
-  $('#resDeduct').textContent =
-    formatNum(totalDeduction) + ' কেজি';
+    calculatedData = {
+      rawWeight,
+      finalWeight,
+      rate,
+      totalPrice,
+      deduction: totalDeduction
+    };
 
-  $('#resFinalWeight').textContent =
-    formatNum(finalWeight) + ' কেজি';
+    const resDeductEl = $('#resDeduct');
+    const resFinalWeightEl = $('#resFinalWeight');
+    const resTotalEl = $('#resTotal');
 
-  $('#resTotal').textContent =
-    '₹' + formatNum(totalPrice, 0);
+    if (resDeductEl) resDeductEl.textContent = formatNum(totalDeduction) + ' কেজি';
+    if (resFinalWeightEl) resFinalWeightEl.textContent = formatNum(finalWeight) + ' কেজি';
+    if (resTotalEl) resTotalEl.textContent = '₹' + formatNum(totalPrice, 0);
 
-  $('#resultsBox').classList.add('show');
+    $('#resultsBox')?.classList.add('show');
 
-  setTimeout(() => {
-    $('#resultsBox').scrollIntoView({
-      block: 'nearest',
-      behavior: 'smooth'
-    });
-  }, 100);
-});
+    setTimeout(() => {
+      $('#resultsBox')?.scrollIntoView({
+        block: 'nearest',
+        behavior: 'smooth'
+      });
+    }, 100);
+  });
+}
 
-/* ==================== Clear Button ==================== */
-$('#btnClear').addEventListener('click', () => {
+/* ==================== Clear Button (সব ইনপুট ক্লিয়ার) ==================== */
+const btnClear = $('#btnClear');
 
-  // হিসাব অপেক্ষমাণ থাকলে ক্লিয়ার করা যাবে না
-  if (hasPendingCalculation()) {
-    return showToast('আগে হিসাবটি যোগ করুন অথবা বাতিল করুন');
-  }
+if (btnClear) {
+  btnClear.addEventListener('click', () => {
 
-  clearPendingCalculation(true);
+    // হিসাব অপেক্ষমাণ থাকলে ক্লিয়ার করা যাবে না
+    if (hasPendingCalculation()) {
+      return showToast('আগে হিসাবটি যোগ করুন অথবা বাতিল করুন');
+    }
 
-  $('#rawWeight').focus();
-});
+    // fullClear = true → সব ইনপুট (নাম, ওজন, দর, ব্যাগ, বর্জ্য) ক্লিয়ার
+    clearPendingCalculation(true, true);
+
+    $('#rawWeight')?.focus();
+  });
+}
 
 /* ==================== Cancel Calculation ==================== */
-$('#btnCancelCalculation').addEventListener('click', () => {
+const btnCancelCalculation = $('#btnCancelCalculation');
 
-  if (!hasPendingCalculation()) {
-    return showToast('বাতিল করার মতো কোনো হিসাব নেই');
-  }
+if (btnCancelCalculation) {
+  btnCancelCalculation.addEventListener('click', () => {
 
-  clearPendingCalculation(false);
+    if (!hasPendingCalculation()) {
+      return showToast('বাতিল করার মতো কোনো হিসাব নেই');
+    }
 
-  showToast('হিসাব বাতিল করা হয়েছে');
+    // ইনপুট অপরিবর্তিত থাকবে, শুধু pending state রিসেট
+    clearPendingCalculation(false, false);
 
-  $('#rawWeight').focus();
-});
+    showToast('হিসাব বাতিল করা হয়েছে');
+
+    $('#rawWeight')?.focus();
+  });
+}
 
 /* ==================== Save to History ==================== */
-$('#btnSave').addEventListener('click', () => {
+const btnSave = $('#btnSave');
 
-  if (!calculatedData) {
-    return showToast('আগে হিসাব করুন');
-  }
+if (btnSave) {
+  btnSave.addEventListener('click', () => {
 
-  const name =
-    $('#personName').value.trim() || 'নাম নেই';
+    if (!calculatedData) {
+      return showToast('আগে হিসাব করুন');
+    }
 
-  const newEntry = {
-    id: Date.now() + '_' + Math.random().toString(36).slice(2, 9),
+    const name =
+      ($('#personName')?.value || '').trim() || 'নাম নেই';
 
-    name: name,
+    const newEntry = {
+      id: Date.now() + '_' + Math.random().toString(36).slice(2, 9),
 
-    rawWeight: calculatedData.rawWeight,
-    finalWeight: calculatedData.finalWeight,
-    rate: calculatedData.rate,
-    totalPrice: calculatedData.totalPrice,
+      name: name,
 
-    received: calculatedData.totalPrice,
+      rawWeight: calculatedData.rawWeight,
+      finalWeight: calculatedData.finalWeight,
+      rate: calculatedData.rate,
+      totalPrice: calculatedData.totalPrice,
 
-    timestamp: Date.now()
-  };
+      received: calculatedData.totalPrice,
 
-  const arr = loadHistory();
+      timestamp: Date.now()
+    };
 
-  arr.unshift(newEntry);
+    const arr = loadHistory();
 
-  saveHistoryArr(arr);
+    arr.unshift(newEntry);
 
-  updateHistoryCount();
+    saveHistoryArr(arr);
 
-  showToast('✅ হিস্ট্রিতে যোগ হয়েছে');
+    updateHistoryCount();
 
-  clearPendingCalculation(true);
+    showToast('✅ হিস্ট্রিতে যোগ হয়েছে');
 
-  $('#rawWeight').focus();
-});
+    // 🔑 শুধু নাম ও কাঁচা ওজন ক্লিয়ার;
+    //    rate / bagWeight / waste ইনপুটে থেকে যাবে
+    clearPendingCalculation(true, false);
+
+    $('#rawWeight')?.focus();
+  });
+}
 
 /* ==================== Render History ==================== */
 function renderHistory() {
@@ -350,22 +390,22 @@ function renderHistory() {
 
   if (arr.length === 0) {
 
-    emptyEl.style.display = 'block';
-    wrapEl.style.display = 'none';
-    totalsEl.style.display = 'none';
-    actionsEl.style.display = 'none';
+    if (emptyEl) emptyEl.style.display = 'block';
+    if (wrapEl) wrapEl.style.display = 'none';
+    if (totalsEl) totalsEl.style.display = 'none';
+    if (actionsEl) actionsEl.style.display = 'none';
 
-    clearBtn.disabled = true;
+    if (clearBtn) clearBtn.disabled = true;
 
     return;
   }
 
-  emptyEl.style.display = 'none';
-  wrapEl.style.display = 'block';
-  totalsEl.style.display = 'block';
-  actionsEl.style.display = 'flex';
+  if (emptyEl) emptyEl.style.display = 'none';
+  if (wrapEl) wrapEl.style.display = 'block';
+  if (totalsEl) totalsEl.style.display = 'block';
+  if (actionsEl) actionsEl.style.display = 'flex';
 
-  clearBtn.disabled = false;
+  if (clearBtn) clearBtn.disabled = false;
 
   let totalFinal = 0;
   let sumTotalPrice = 0;
@@ -373,119 +413,124 @@ function renderHistory() {
   let sumDue = 0;
   let sumRefund = 0;
 
-  bodyEl.innerHTML = arr.map((h, i) => {
+  if (bodyEl) {
+    bodyEl.innerHTML = arr.map((h, i) => {
 
-    const st = getStatus(h);
+      const st = getStatus(h);
 
-    const total = Number(h.totalPrice);
+      const total = Number(h.totalPrice);
 
-    const received = h.received !== undefined
-      ? Number(h.received)
-      : total;
+      const received = h.received !== undefined
+        ? Number(h.received)
+        : total;
 
-    // Summaries calculation
-    totalFinal += Number(h.finalWeight);
+      // Summaries calculation
+      totalFinal += Number(h.finalWeight);
 
-    sumTotalPrice += total;
+      sumTotalPrice += total;
 
-    if (received >= total) {
+      if (received >= total) {
 
-      sumPaid += total;
+        sumPaid += total;
 
-      if (received > total) {
-        sumRefund += (received - total);
+        if (received > total) {
+          sumRefund += (received - total);
+        }
+
+      } else {
+
+        sumPaid += received;
+        sumDue += (total - received);
+
       }
 
-    } else {
+      return `
+        <tr>
 
-      sumPaid += received;
-      sumDue += (total - received);
+          <td style="color:#64748b;">
+            ${arr.length - i}
+          </td>
 
-    }
+          <td style="text-align:left;padding-left:4px;font-weight:700;font-size:10.5px;word-break:break-word;">
+            ${escapeHTML(h.name)}
+          </td>
 
-    return `
-      <tr>
+          <td>${formatNum(h.rawWeight, 2)}</td>
 
-        <td style="color:#64748b;">
-          ${arr.length - i}
-        </td>
+          <td>${formatNum(h.finalWeight, 2)}</td>
 
-        <td style="text-align:left;padding-left:4px;font-weight:700;font-size:10.5px;word-break:break-word;">
-          ${escapeHTML(h.name)}
-        </td>
+          <td>₹${formatNum(h.rate, 0)}</td>
 
-        <td>${formatNum(h.rawWeight, 2)}</td>
+          <td class="price-cell">
 
-        <td>${formatNum(h.finalWeight, 2)}</td>
+            <div class="price-amount">
+              ₹${formatNum(h.totalPrice, 0)}
+            </div>
 
-        <td>₹${formatNum(h.rate, 0)}</td>
+            <span class="status-badge ${st.cls}">
+              ${st.text} ${st.amount}
+            </span>
 
-        <td class="price-cell">
+            <div class="print-date">
+              ${shortDate(h.timestamp)}
+            </div>
 
-          <div class="price-amount">
-            ₹${formatNum(h.totalPrice, 0)}
-          </div>
+          </td>
 
-          <span class="status-badge ${st.cls}">
-            ${st.text} ${st.amount}
-          </span>
+          <td class="no-print">
 
-          <div class="print-date">
-            ${shortDate(h.timestamp)}
-          </div>
+            <button
+              class="btn-row-menu"
+              onclick="openPaymentModal('${escapeHTML(h.id)}')"
+            >
+              ⋮
+            </button>
 
-        </td>
+          </td>
 
-        <td class="no-print">
+        </tr>
+      `;
 
-          <button
-            class="btn-row-menu"
-            onclick="openPaymentModal('${escapeHTML(h.id)}')"
-          >
-            ⋮
-          </button>
-
-        </td>
-
-      </tr>
-    `;
-
-  }).join('');
+    }).join('');
+  }
 
   const avg = totalFinal > 0
     ? (sumTotalPrice / totalFinal)
     : 0;
 
-  $('#sumWeight').textContent =
-    formatNum(totalFinal, 2) + ' কেজি';
+  const sumWeightEl = $('#sumWeight');
+  if (sumWeightEl) sumWeightEl.textContent = formatNum(totalFinal, 2) + ' কেজি';
 
-  $('#sumAvg').textContent =
-    '₹' + formatNum(avg, 2);
+  const sumAvgEl = $('#sumAvg');
+  if (sumAvgEl) sumAvgEl.textContent = '₹' + formatNum(avg, 2);
 
-  $('#sumTotal').textContent =
-    '₹' + formatNum(sumTotalPrice, 0);
+  const sumTotalEl = $('#sumTotal');
+  if (sumTotalEl) sumTotalEl.textContent = '₹' + formatNum(sumTotalPrice, 0);
 
-  // Payment Breakdown
-  $('#sumPaid').textContent =
-    '₹' + formatNum(sumPaid, 0);
+  // 🔑 Payment Breakdown — #sumPaid বা #sumReceived যেটাই HTML-এ থাকুক
+  const sumPaidEl = $('#sumPaid') || $('#sumReceived');
+  if (sumPaidEl) sumPaidEl.textContent = '₹' + formatNum(sumPaid, 0);
 
-  $('#sumDue').textContent =
-    '₹' + formatNum(sumDue, 0);
+  const sumDueEl = $('#sumDue');
+  if (sumDueEl) sumDueEl.textContent = '₹' + formatNum(sumDue, 0);
 
-  $('#sumRefund').textContent =
-    '₹' + formatNum(sumRefund, 0);
+  const sumRefundEl = $('#sumRefund');
+  if (sumRefundEl) sumRefundEl.textContent = '₹' + formatNum(sumRefund, 0);
 
   const minTs = Math.min(...arr.map(h => h.timestamp));
   const maxTs = Math.max(...arr.map(h => h.timestamp));
 
-  $('#printMeta').textContent =
-    'রেঞ্জ: ' +
-    dateOnly(minTs) +
-    ' — ' +
-    dateOnly(maxTs) +
-    '  |  ' +
-    arr.length +
-    'টি হিসাব';
+  const printMetaEl = $('#printMeta');
+  if (printMetaEl) {
+    printMetaEl.textContent =
+      'রেঞ্জ: ' +
+      dateOnly(minTs) +
+      ' — ' +
+      dateOnly(maxTs) +
+      '  |  ' +
+      arr.length +
+      'টি হিসাব';
+  }
 }
 
 /* ==================== Payment Modal ==================== */
@@ -500,21 +545,28 @@ window.openPaymentModal = (id) => {
   editingId = id;
 
   // নাম নেই থাকলে ইনপুট ফাঁকা থাকবে
-  $('#editName').value =
-    item.name === 'নাম নেই' ? '' : item.name;
+  const editNameEl = $('#editName');
+  if (editNameEl) {
+    editNameEl.value = item.name === 'নাম নেই' ? '' : item.name;
+  }
 
-  $('#editTotal').textContent =
-    '₹' + formatNum(item.totalPrice, 0);
+  const editTotalEl = $('#editTotal');
+  if (editTotalEl) {
+    editTotalEl.textContent = '₹' + formatNum(item.totalPrice, 0);
+  }
 
-  if (item.received === item.totalPrice) {
-    $('#editReceived').value = '';
-  } else {
-    $('#editReceived').value = item.received;
+  const editReceivedEl = $('#editReceived');
+  if (editReceivedEl) {
+    if (item.received === item.totalPrice) {
+      editReceivedEl.value = '';
+    } else {
+      editReceivedEl.value = item.received;
+    }
   }
 
   updatePaymentCalculation();
 
-  $('#paymentModal').classList.add('show');
+  $('#paymentModal')?.classList.add('show');
 };
 
 function updatePaymentCalculation() {
@@ -529,7 +581,7 @@ function updatePaymentCalculation() {
 
   const total = item.totalPrice;
 
-  const inputStr = $('#editReceived').value.trim();
+  const inputStr = ($('#editReceived')?.value || '').trim();
 
   const received = inputStr === ''
     ? total
@@ -540,6 +592,8 @@ function updatePaymentCalculation() {
   const box = $('#remainingBox');
   const label = $('#remainingLabel');
   const amt = $('#remainingAmount');
+
+  if (!box || !label || !amt) return;
 
   if (diff === 0) {
 
@@ -570,13 +624,13 @@ function updatePaymentCalculation() {
   }
 }
 
-$('#editReceived').addEventListener(
+$('#editReceived')?.addEventListener(
   'input',
   updatePaymentCalculation
 );
 
 /* Settle Payment */
-$('#btnSettleModal').addEventListener('click', () => {
+$('#btnSettleModal')?.addEventListener('click', () => {
 
   if (!editingId) return;
 
@@ -586,21 +640,22 @@ $('#btnSettleModal').addEventListener('click', () => {
 
   if (!item) return;
 
-  $('#editReceived').value = item.totalPrice;
+  const el = $('#editReceived');
+  if (el) el.value = item.totalPrice;
 
   updatePaymentCalculation();
 });
 
 /* Close Payment Modal */
-$('#btnCloseModal').addEventListener('click', () => {
+$('#btnCloseModal')?.addEventListener('click', () => {
 
-  $('#paymentModal').classList.remove('show');
+  $('#paymentModal')?.classList.remove('show');
 
   editingId = null;
 });
 
 /* Save Payment Information */
-$('#btnSaveModal').addEventListener('click', () => {
+$('#btnSaveModal')?.addEventListener('click', () => {
 
   if (!editingId) return;
 
@@ -611,9 +666,9 @@ $('#btnSaveModal').addEventListener('click', () => {
   if (idx === -1) return;
 
   const newName =
-    $('#editName').value.trim() || 'নাম নেই';
+    ($('#editName')?.value || '').trim() || 'নাম নেই';
 
-  const inputStr = $('#editReceived').value.trim();
+  const inputStr = ($('#editReceived')?.value || '').trim();
 
   const received = inputStr === ''
     ? arr[idx].totalPrice
@@ -626,7 +681,7 @@ $('#btnSaveModal').addEventListener('click', () => {
 
   showToast('✅ আপডেট হয়েছে');
 
-  $('#paymentModal').classList.remove('show');
+  $('#paymentModal')?.classList.remove('show');
 
   editingId = null;
 
@@ -634,7 +689,7 @@ $('#btnSaveModal').addEventListener('click', () => {
 });
 
 /* Delete History Record */
-$('#btnDeleteModal').addEventListener('click', () => {
+$('#btnDeleteModal')?.addEventListener('click', () => {
 
   if (!editingId) return;
 
@@ -646,7 +701,7 @@ $('#btnDeleteModal').addEventListener('click', () => {
 
   showToast('✅ ডিলিট হয়েছে');
 
-  $('#paymentModal').classList.remove('show');
+  $('#paymentModal')?.classList.remove('show');
 
   editingId = null;
 });
@@ -666,7 +721,8 @@ document.querySelectorAll('.tab').forEach(tab => {
 
     tab.classList.add('active');
 
-    $('#' + tab.dataset.view + 'View').classList.add('active');
+    const viewEl = $('#' + tab.dataset.view + 'View');
+    if (viewEl) viewEl.classList.add('active');
 
     if (tab.dataset.view === 'history') {
       renderHistory();
@@ -676,7 +732,7 @@ document.querySelectorAll('.tab').forEach(tab => {
 });
 
 /* Clear All History */
-$('#btnClearHistory').addEventListener('click', () => {
+$('#btnClearHistory')?.addEventListener('click', () => {
 
   if (loadHistory().length === 0) return;
 
@@ -693,13 +749,28 @@ $('#btnClearHistory').addEventListener('click', () => {
 });
 
 /* ==================== Share & Print ==================== */
-$('#btnShareWA').addEventListener('click', () => {
+
+/* নিরাপদ টেক্সট রিডার — element না থাকলে fallback */
+function readText(selector, fallback = '') {
+  const el = $(selector);
+  return el ? el.textContent : fallback;
+}
+
+function readNumber(selector) {
+  const txt = readText(selector, '');
+  return Number(txt.replace('₹', '').replace(/,/g, '')) || 0;
+}
+
+$('#btnShareWA')?.addEventListener('click', () => {
 
   const arr = loadHistory();
 
   if (arr.length === 0) {
     return showToast('শেয়ার করার মতো ডেটা নেই');
   }
+
+  // #sumPaid বা #sumReceived — যেটাই থাকুক
+  const paidText = readText('#sumPaid') || readText('#sumReceived') || '₹0';
 
   let text = `🌻 *ফুল বাজার হিসাব* 🌻\n`;
 
@@ -721,32 +792,20 @@ $('#btnShareWA').addEventListener('click', () => {
 
   text += `\n➖➖➖➖➖➖➖➖➖➖\n`;
 
-  text += `⚖️ Total Wt: ${$('#sumWeight').textContent}\n`;
+  text += `⚖️ Total Wt: ${readText('#sumWeight', '0 কেজি')}\n`;
 
-  text += `📈 Average: ${$('#sumAvg').textContent}\n`;
+  text += `📈 Average: ${readText('#sumAvg', '₹0')}\n`;
 
-  text += `💰 *Grand Total: ${$('#sumTotal').textContent}*\n`;
+  text += `💰 *Grand Total: ${readText('#sumTotal', '₹0')}*\n`;
 
-  text += `💵 Paid: ${$('#sumPaid').textContent}\n`;
+  text += `💵 Paid: ${paidText}\n`;
 
-  if (
-    Number(
-      $('#sumDue').textContent
-        .replace('₹', '')
-        .replace(/,/g, '')
-    ) > 0
-  ) {
-    text += `⚠️ Due: ${$('#sumDue').textContent}\n`;
+  if (readNumber('#sumDue') > 0) {
+    text += `⚠️ Due: ${readText('#sumDue', '₹0')}\n`;
   }
 
-  if (
-    Number(
-      $('#sumRefund').textContent
-        .replace('₹', '')
-        .replace(/,/g, '')
-    ) > 0
-  ) {
-    text += `🔄 Refund: ${$('#sumRefund').textContent}\n`;
+  if (readNumber('#sumRefund') > 0) {
+    text += `🔄 Refund: ${readText('#sumRefund', '₹0')}\n`;
   }
 
   text += `➖➖➖➖➖➖➖➖➖➖\n\n`;
@@ -760,27 +819,25 @@ $('#btnShareWA').addEventListener('click', () => {
 });
 
 /* Print */
-$('#btnPrint').addEventListener('click', () => {
+$('#btnPrint')?.addEventListener('click', () => {
   window.print();
 });
 
 /* ==================== Contact Modal ==================== */
 const contactModal = document.getElementById('contactModal');
 
-document.getElementById('openContactBtn').addEventListener('click', () => {
-  contactModal.classList.add('show');
+document.getElementById('openContactBtn')?.addEventListener('click', () => {
+  contactModal?.classList.add('show');
 });
 
-document.getElementById('closeContactBtn').addEventListener('click', () => {
-  contactModal.classList.remove('show');
+document.getElementById('closeContactBtn')?.addEventListener('click', () => {
+  contactModal?.classList.remove('show');
 });
 
-contactModal.addEventListener('click', (e) => {
-
+contactModal?.addEventListener('click', (e) => {
   if (e.target === contactModal) {
     contactModal.classList.remove('show');
   }
-
 });
 
 /* ==================== Keyboard UI Fix ==================== */
@@ -809,7 +866,7 @@ document.querySelectorAll('#calcView input').forEach(input => {
 
       e.preventDefault();
 
-      $('#btnCalculate').click();
+      $('#btnCalculate')?.click();
     }
 
   });
@@ -819,5 +876,7 @@ document.querySelectorAll('#calcView input').forEach(input => {
 /* ==================== Init ==================== */
 updateHistoryCount();
 
-document.getElementById('year').textContent =
-  new Date().getFullYear();
+const yearEl = document.getElementById('year');
+if (yearEl) {
+  yearEl.textContent = new Date().getFullYear();
+}
