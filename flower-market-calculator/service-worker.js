@@ -1,13 +1,11 @@
-const CACHE_NAME = 'flower-calc-v2';
+const CACHE_NAME = 'flower-calc-v6';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './style.css',
   './script.js',
   './manifest.json',
-  './favicon.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './favicon.svg'
 ];
 
 // Install Event: প্রাথমিক ফাইলগুলো ক্যাশে সেভ করা
