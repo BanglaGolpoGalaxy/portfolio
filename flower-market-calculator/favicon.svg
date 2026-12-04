@@ -17,9 +17,6 @@
       <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.5"/>
       <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
     </radialGradient>
-    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0f0a2e" flood-opacity="0.55"/>
-    </filter>
   </defs>
 
   <!-- Background -->
@@ -43,12 +40,18 @@
     <circle r="9" fill="#451a03"/>
   </g>
 
+  <!-- FM Text Shadow (Filter ছাড়াই শ্যাডো ইফেক্ট) -->
+  <text x="256" y="336" text-anchor="middle"
+    font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif"
+    font-weight="900" font-size="220"
+    fill="#0f0a2e" opacity="0.45"
+    letter-spacing="-6">FM</text>
+
   <!-- FM Text -->
   <text x="256" y="330" text-anchor="middle"
     font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif"
     font-weight="900" font-size="220"
     fill="url(#fmGrad)"
-    filter="url(#shadow)"
     letter-spacing="-6">FM</text>
 
   <!-- Gold Divider -->
