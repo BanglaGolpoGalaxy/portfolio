@@ -1,4 +1,4 @@
-<svg xmlns="http://w3.org" viewBox="0 0 512 512" width="32" height="32">
+<svg xmlns="http://w3.org" viewBox="0 0 512 512" width="512" height="512">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#6366f1"/>
@@ -22,10 +22,12 @@
     </filter>
   </defs>
 
+  <!-- Background -->
   <rect width="512" height="512" rx="115" fill="url(#bg)"/>
   <rect width="512" height="512" rx="115" fill="url(#glow)"/>
   <rect x="6" y="6" width="500" height="500" rx="110" fill="none" stroke="#a78bfa" stroke-opacity="0.3" stroke-width="2"/>
 
+  <!-- Sunflower accent -->
   <g transform="translate(256, 95)">
     <g fill="url(#goldGrad)">
       <ellipse cx="0" cy="-26" rx="10" ry="20"/>
@@ -41,6 +43,7 @@
     <circle r="9" fill="#451a03"/>
   </g>
 
+  <!-- FM Text -->
   <text x="256" y="330" text-anchor="middle"
     font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif"
     font-weight="900" font-size="220"
@@ -48,8 +51,10 @@
     filter="url(#shadow)"
     letter-spacing="-6">FM</text>
 
+  <!-- Gold Divider -->
   <rect x="155" y="345" width="202" height="4" rx="2" fill="url(#goldGrad)" opacity="0.85"/>
 
+  <!-- CALCULATOR Text -->
   <text x="256" y="390" text-anchor="middle"
     font-family="Arial, 'Segoe UI', sans-serif"
     font-weight="700" font-size="28"
