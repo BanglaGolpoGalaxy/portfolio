@@ -1,11 +1,10 @@
-const CACHE_NAME = 'flower-calc-v8';
+const CACHE_NAME = 'flower-calc-v9';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './style.css',
   './script.js',
   './manifest.json',
-  './favicon.svg',
   './icon-512.png'
 ];
 
