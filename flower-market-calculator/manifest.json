@@ -1,18 +1,20 @@
 {
+  "id": "/flower-market-calculator/",
   "name": "ফুল বাজার ক্যালকুলেটর",
-  "short_name": "ফুল ক্যালকুলেটর",
-  "description": "ফুল ব্যবসায়ীদের জন্য সহজ ও নির্ভুল ওজন ও দাম হিসাব করার ক্যালকুলেটর।",
-  "start_url": "./index.html",
+  "short_name": "FM Calculator",
+  "description": "ফুল বাজারের ওজন ও দাম হিসাব করার বাংলা ক্যালকুলেটর",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0b0f19",
-  "theme_color": "#0b0f19",
   "orientation": "portrait",
+  "background_color": "#0b0f19",
+  "theme_color": "#4f46e5",
+  "lang": "bn",
+  "dir": "ltr",
+  "categories": ["utilities", "productivity", "finance"],
   "icons": [
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
