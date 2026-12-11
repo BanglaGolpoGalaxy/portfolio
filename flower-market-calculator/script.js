@@ -342,14 +342,8 @@ document.querySelectorAll('#calcView input').forEach(i=>i.addEventListener('keyp
 
 /* Cancel Button */
 function ensureCancel(){
-  let b=$('#btnCancelCalculation');
-  if(!b){
-    const sv=$('#btnSave');if(!sv||!sv.parentNode)return;
-    b=document.createElement('button');
-    b.id='btnCancelCalculation';b.type='button';b.textContent='✖ বাতিল করুন';
-    b.style.cssText='width:100%;padding:8px;margin-top:6px;background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;border-radius:10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer';
-    sv.parentNode.insertBefore(b,sv.nextSibling);
-  }
+  const b=$('#btnCancelCalculation');
+  if(!b)return;
   b.style.display='none';
   b.addEventListener('click',()=>{
     if(!pending())return toast('বাতিল করার মতো কিছু নেই');
@@ -357,7 +351,7 @@ function ensureCancel(){
   });
 }
 
-/* Summary Raw Row Injection */
+/* Raw Summary Row */
 function injectRawSummaryRow(){
   if($('#sumRawWeight'))return;
   const totals=$('#historyTotals');if(!totals)return;
@@ -371,8 +365,11 @@ ensureCancel();
 injectExactDisplays();
 injectRawSummaryRow();
 document.querySelectorAll('button').forEach(b=>{if(!b.hasAttribute('type')||b.type==='submit')b.type='button'});
+
 const sessSel=$('#sessionSelect');
-if(sessSel&&!sessSel.value)sessSel.value=autoSession();
-restoreDraft();updateCount();
+if(sessSel)sessSel.value=autoSession();
+
+restoreDraft();
+updateCount();
 const yr=document.getElementById('year');if(yr)yr.textContent=new Date().getFullYear();
 addEventListener('storage',e=>{if(e.key===HISTORY_KEY)histCache=null});
