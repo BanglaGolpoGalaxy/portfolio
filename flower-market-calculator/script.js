@@ -22,7 +22,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let toastT;
 const toast=m=>{const t=$('#toast');if(!t)return;t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)};
 
-let calcData=null,editId=null,histCache=null,viewDate=dateKey();
+let calcData=null,editId=null,histCache=null,viewDate=dateKey(),activeSession=SESSION_ORDER[0],lastSavedSession=null;
 const pending=()=>calcData!==null;
 
 function lockUI(l){
@@ -102,6 +102,14 @@ function saveHist(a){
 }
 function delHist(id){saveHist(loadHist().filter(h=>h.id!==id));renderHist();updateCount()}
 function updateCount(){const e=$('#historyCount');if(e)e.textContent=loadHist().length}
+function updateSessionTabCounts(){
+  const all=loadHist();
+  const rose=all.filter(h=>h.session==='রজনী').length;
+  const marigold=all.filter(h=>h.session==='গাঁদা').length;
+  const rc=$('#stCountRose'),mc=$('#stCountMarigold');
+  if(rc)rc.textContent=rose;
+  if(mc)mc.textContent=marigold;
+}
 function getStatus(h){
   const t=h.totalPrice,r=h.received!=null?h.received:t,df=r-t;
   if(Math.abs(df)<.5)return{cls:'paid',text:'পেইড',amount:''};
@@ -140,12 +148,13 @@ $('#btnClear')?.addEventListener('click',()=>{
 $('#btnSave')?.addEventListener('click',()=>{
   if(!calcData)return toast('আগে হিসাব করুন');
   const name=($('#personName')?.value||'').trim()||'নাম নেই';
-  const session=$('#sessionSelect')?.value||defaultSession();
+  const session=normSession($('#sessionSelect')?.value||defaultSession());
   const now=Date.now();
   const arr=loadHist();
   arr.unshift({id:now+'_'+Math.random().toString(36).slice(2,9),name,rawWeight:calcData.rawWeight,roundedRaw:calcData.roundedRaw,finalWeight:calcData.finalWeight,rate:calcData.rate,totalPrice:calcData.totalPrice,received:calcData.totalPrice,timestamp:now,date:dateKey(now),session});
-  saveHist(arr);updateCount();
-  toast('✅ হিস্ট্রিতে যোগ হয়েছে');
+  saveHist(arr);updateCount();updateSessionTabCounts();
+  lastSavedSession=session;
+  toast(`✅ ${SESSION_ICON[session]} ${session}-তে যোগ হয়েছে`);
   clearCalc('partial');$('#rawWeight')?.focus();
 });
 
@@ -153,8 +162,10 @@ $('#btnSave')?.addEventListener('click',()=>{
 function renderHist(){
   const today=dateKey(),valid=[today,dateKey(Date.now()-DAY_MS),dateKey(Date.now()-2*DAY_MS)];
   if(!valid.includes(viewDate))viewDate=today;
-  const all=loadHist(),arr=all.filter(h=>h.date===viewDate);
-  arr.sort((a,b)=>{const sa=SESSION_ORDER.indexOf(a.session),sb=SESSION_ORDER.indexOf(b.session);return sa!==sb?sa-sb:a.timestamp-b.timestamp});
+  const all=loadHist();
+  const sessionAll=all.filter(h=>h.session===activeSession);
+  const arr=sessionAll.filter(h=>h.date===viewDate);
+  arr.sort((a,b)=>a.timestamp-b.timestamp);
 
   const idx=valid.indexOf(viewDate);
   const dl=$('#dayLabel'),dc=$('#dayCount'),bp=$('#dayPrev'),bn=$('#dayNext');
@@ -164,7 +175,8 @@ function renderHist(){
   if(bn)bn.disabled=idx<=0;
 
   const emptyEl=$('#emptyHistory'),wrapEl=$('#tableWrapper'),totalsEl=$('#historyTotals'),actionsEl=$('#historyActions'),clearBtn=$('#btnClearHistory'),bodyEl=$('#historyBody');
-  if(clearBtn)clearBtn.disabled=all.length===0;
+  if(clearBtn){clearBtn.disabled=sessionAll.length===0;clearBtn.textContent=`${activeSession} মুছুন`}
+  updateSessionTabCounts();
 
   if(arr.length===0){
     if(emptyEl)emptyEl.style.display='block';
@@ -188,10 +200,8 @@ function renderHist(){
   });
 
   if(bodyEl){
-    let html='',last='',n=0;
+    let html='',n=0;
     arr.forEach(h=>{
-      const sess=normSession(h.session);
-      if(sess!==last){html+=`<tr class="session-row"><td colspan="7">${SESSION_ICON[sess]||''} ${esc(sess)}</td></tr>`;last=sess}
       n++;
       const st=getStatus(h),rr=h.roundedRaw!=null?h.roundedRaw:h.rawWeight;
       html+=`<tr>
@@ -216,7 +226,7 @@ function renderHist(){
   set('#sumDue','₹'+fmt(tDue,0));
   set('#sumRefund','₹'+fmt(tRef,0));
   const mn=Math.min(...arr.map(h=>h.timestamp)),mx=Math.max(...arr.map(h=>h.timestamp));
-  set('#printMeta',`${dateLabel(viewDate)} — ${dd(mn)}${dd(mn)!==dd(mx)?' → '+dd(mx):''} | ${arr.length}টি`);
+  set('#printMeta',`${SESSION_ICON[activeSession]} ${activeSession} — ${dateLabel(viewDate)} — ${dd(mn)}${dd(mn)!==dd(mx)?' → '+dd(mx):''} | ${arr.length}টি`);
 }
 
 function shiftDay(delta){const ts=dateKeyToTs(viewDate)+delta*DAY_MS;viewDate=dateKey(ts);renderHist()}
@@ -272,28 +282,61 @@ document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   tab.classList.add('active');
   $('#'+tab.dataset.view+'View')?.classList.add('active');
-  if(tab.dataset.view==='history')renderHist();
+  if(tab.dataset.view==='history'){
+    if(lastSavedSession&&lastSavedSession!==activeSession){
+      activeSession=lastSavedSession;
+      document.querySelectorAll('.session-tab').forEach(t=>t.classList.toggle('active',t.dataset.session===activeSession));
+    }
+    viewDate=dateKey();
+    renderHist();
+  }
 }));
 
+/* Session tabs */
+function injectSessionTabs(){
+  const historyView=$('#historyView');if(!historyView)return;
+  const card=historyView.querySelector('.card');if(!card)return;
+  const dayNav=card.querySelector('#dayNav');if(!dayNav)return;
+  if(card.querySelector('.session-tabs'))return;
+  const container=document.createElement('div');
+  container.className='session-tabs';
+  container.innerHTML=SESSION_ORDER.map(s=>`<button type="button" class="session-tab${s===activeSession?' active':''}" data-session="${s}">${SESSION_ICON[s]} ${s} <span class="st-count" id="stCount${s==='রজনী'?'Rose':'Marigold'}">0</span></button>`).join('');
+  card.insertBefore(container,dayNav);
+  container.querySelectorAll('.session-tab').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      container.querySelectorAll('.session-tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      activeSession=tab.dataset.session;
+      viewDate=dateKey();
+      lastSavedSession=null;
+      renderHist();
+    });
+  });
+}
+
+/* Clear session */
 $('#btnClearHistory')?.addEventListener('click',()=>{
-  if(!loadHist().length)return;
-  if(!confirm('সব হিসাব মুছবেন?'))return;
-  storeRemove(HISTORY_KEY);histCache=[];renderHist();updateCount();
-  toast('সব হিসাব মুছে ফেলা হয়েছে');
+  const all=loadHist();
+  const sessionArr=all.filter(h=>h.session===activeSession);
+  if(!sessionArr.length)return toast('মুছে ফেলার মতো ডেটা নেই');
+  if(!confirm(`⚠️ "${activeSession}"-এর সব হিসাব মুছবেন?\n\nঅন্য সেশন অপরিবর্তিত থাকবে।`))return;
+  const remaining=all.filter(h=>h.session!==activeSession);
+  histCache=remaining;
+  storeSet(HISTORY_KEY,JSON.stringify(remaining));
+  renderHist();updateCount();updateSessionTabCounts();
+  toast(`"${activeSession}" মুছে ফেলা হয়েছে`);
 });
 
 /* Share */
 const readTxt=(s,f='')=>{const e=$(s);return e?e.textContent:f};
 const readNum=s=>Number(readTxt(s,'').replace('₹','').replace(/,/g,''))||0;
 $('#btnShareWA')?.addEventListener('click',()=>{
-  const arr=loadHist().filter(h=>h.date===viewDate);
+  const arr=loadHist().filter(h=>h.date===viewDate&&h.session===activeSession);
   if(!arr.length)return toast('শেয়ার করার ডেটা নেই');
-  arr.sort((a,b)=>{const sa=SESSION_ORDER.indexOf(a.session),sb=SESSION_ORDER.indexOf(b.session);return sa!==sb?sa-sb:a.timestamp-b.timestamp});
+  arr.sort((a,b)=>a.timestamp-b.timestamp);
   const paid=readTxt('#sumPaid')||readTxt('#sumReceived')||'₹0';
-  let t=`🌻 *ফুল বাজার হিসাব*\n📅 ${dateLabel(viewDate)} (${dd(arr[0].timestamp)})\n\n`;
-  let last='';arr.forEach((h,i)=>{
-    const sess=normSession(h.session);
-    if(sess!==last){t+=`\n*${SESSION_ICON[sess]||''} ${sess}*\n`;last=sess}
+  let t=`🌻 *ফুল বাজার হিসাব*\n${SESSION_ICON[activeSession]} *${activeSession}*\n📅 ${dateLabel(viewDate)} (${dd(arr[0].timestamp)})\n\n`;
+  arr.forEach((h,i)=>{
     let n=h.name;if(n.length>8)n=n.substring(0,8)+'..';
     t+=`${i+1}. ${n} ${fmt(h.finalWeight,1)} ×${fmt(h.rate,0)} =${fmt(h.totalPrice,0)}\n`;
   });
@@ -322,7 +365,7 @@ document.querySelectorAll('#calcView input').forEach(i=>i.addEventListener('keyp
   if(e.key==='Enter'){e.preventDefault();$('#btnCalculate')?.click()}
 }));
 
-/* Quick Picks (▼ popup) */
+/* Quick Pick - Vertical Dropdown */
 function makeQuickPick(id,vals){
   const inp=$('#'+id);if(!inp)return;
   const parent=inp.parentNode;
@@ -338,10 +381,11 @@ function makeQuickPick(id,vals){
 
   const pop=document.createElement('div');
   pop.className='qp-popup';
+  pop.setAttribute('role','menu');
 
   vals.forEach(v=>{
     const b=document.createElement('button');
-    b.type='button';b.textContent=v;
+    b.type='button';b.textContent=v;b.setAttribute('role','menuitem');
     b.onclick=e=>{
       e.preventDefault();e.stopPropagation();
       inp.value=v;
@@ -360,13 +404,19 @@ function makeQuickPick(id,vals){
     hide();
   };
   pop.appendChild(clr);
-  document.body.appendChild(pop);
+  wrap.appendChild(pop);
 
   function show(){
     const r=wrap.getBoundingClientRect();
-    pop.style.left=r.left+'px';
-    pop.style.top=(r.bottom+4)+'px';
-    pop.style.width=Math.max(r.width,200)+'px';
+    const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;
+    const estimateH=Math.min(280,(vals.length+1)*38+12);
+    const spaceBelow=vh-r.bottom;
+    const spaceAbove=r.top;
+    if(spaceBelow<estimateH&&spaceAbove>spaceBelow){
+      pop.classList.add('above');
+    }else{
+      pop.classList.remove('above');
+    }
     pop.classList.add('show');
   }
   function hide(){pop.classList.remove('show')}
@@ -382,6 +432,7 @@ function makeQuickPick(id,vals){
   });
   window.addEventListener('resize',hide);
   window.addEventListener('scroll',hide,{passive:true});
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',hide);
 }
 
 /* Cancel Button */
@@ -404,7 +455,7 @@ function injectRawSummaryRow(){
   totals.insertBefore(row,totals.firstChild);
 }
 
-/* Session dropdown options (JS-driven) */
+/* Session dropdown options */
 function initSessionOptions(){
   const sel=$('#sessionSelect');if(!sel)return;
   sel.innerHTML=SESSION_ORDER.map(s=>`<option value="${s}">${SESSION_ICON[s]} ${s}</option>`).join('');
@@ -416,11 +467,13 @@ initSessionOptions();
 ensureCancel();
 injectExactDisplays();
 injectRawSummaryRow();
+injectSessionTabs();
 makeQuickPick('bagWeight',[100,150,200,300,400,500,600]);
 makeQuickPick('waste',[50,100]);
 document.querySelectorAll('button').forEach(b=>{if(!b.hasAttribute('type')||b.type==='submit')b.type='button'});
 
 restoreDraft();
 updateCount();
+updateSessionTabCounts();
 const yr=document.getElementById('year');if(yr)yr.textContent=new Date().getFullYear();
 addEventListener('storage',e=>{if(e.key===HISTORY_KEY)histCache=null});
