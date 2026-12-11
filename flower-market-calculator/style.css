@@ -192,7 +192,6 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(60px);background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:700;box-shadow:0 8px 24px -6px rgba(34,197,94,.6);opacity:0;transition:.3s;z-index:1000;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 
-/* ===== Print ===== */
 @media print{
   body{background:#fff!important;padding:10px!important;color:#000!important}
   .header,.tabs,.hint,.btn-clear-history,.btn-row-menu,.menu-cell,.modal-overlay,.toast,.history-actions,.btn-action,.day-nav,.res-exact,.no-print,.bottom-bar,.fab-btn,.contact-modal,.sitemap-link,.footer-credit,.qp-btn,.qp-popup,.session-tabs{display:none!important}
@@ -210,5 +209,4 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
   .total-row.highlight strong{color:#000!important;-webkit-text-fill-color:#000!important;background:none!important}
   .pay-box{background:#eee!important;border:1px solid #000!important;color:#000!important}
   .pay-box .value{color:#000!important}
-  .session-row td{background:#eee!important;border:1px solid #999!important;color:#000!important}
 }
