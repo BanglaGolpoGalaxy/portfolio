@@ -61,8 +61,8 @@
   </div>
 
   <div class="tabs">
-    <button class="tab active" data-view="calc">🧮 হিসাব</button>
-    <button class="tab" data-view="history">
+    <button class="tab active" data-view="calc" type="button">🧮 হিসাব</button>
+    <button class="tab" data-view="history" type="button">
       📜 হিস্ট্রি <span class="tab-badge" id="historyCount">0</span>
     </button>
   </div>
@@ -70,18 +70,17 @@
   <!-- ============ হিসাব ভিউ ============ -->
   <div class="view active" id="calcView">
     <div class="card">
+
       <div class="inputs" style="grid-template-columns:1.4fr 1fr;margin-bottom:8px;">
         <div class="input-group">
           <label>👤 নাম (ঐচ্ছিক)</label>
-          <input type="text" id="personName" placeholder="নাম লিখুন..." inputmode="text" autocomplete="name">
+          <input type="text" id="personName" placeholder="নাম লিখুন..." autocomplete="name" inputmode="text">
         </div>
         <div class="input-group">
-          <label>🕐 সেশন</label>
+          <label>🕐 ধরন</label>
           <select id="sessionSelect" class="session-select">
-            <option value="সকাল">🌅 সকাল</option>
-            <option value="দুপুর">☀️ দুপুর</option>
-            <option value="বিকাল">🌇 বিকাল</option>
-            <option value="রাত">🌙 রাত</option>
+            <option value="রজনী">🌸 রজনী</option>
+            <option value="গাঁদা">🌺 গাঁদা</option>
           </select>
         </div>
       </div>
@@ -105,8 +104,8 @@
         </div>
       </div>
 
-      <button class="btn-calc" id="btnCalculate">🧮 হিসাব করুন</button>
-      <button class="btn-clear" id="btnClear">🗑️ ক্লিয়ার</button>
+      <button class="btn-calc" id="btnCalculate" type="button">🧮 হিসাব করুন</button>
+      <button class="btn-clear" id="btnClear" type="button">🗑️ ক্লিয়ার</button>
 
       <div class="results" id="resultsBox">
         <div class="results-title">📊 ফলাফল</div>
@@ -129,20 +128,32 @@
           <button class="btn-save" id="btnSave" type="button">✔ হিস্ট্রিতে যোগ করুন</button>
         </div>
       </div>
+
     </div>
   </div>
 
   <!-- ============ হিস্ট্রি ভিউ ============ -->
   <div class="view" id="historyView">
+
     <div class="print-only-title">
       <h1>🌻 ফুল বাজার হিসাব</h1>
       <p id="printMeta"></p>
     </div>
 
     <div class="card">
+
       <div class="history-header">
         <h2>📜 হিসাবের ইতিহাস</h2>
-        <button class="btn-clear-history" id="btnClearHistory" disabled>সব মুছুন</button>
+        <button class="btn-clear-history" id="btnClearHistory" type="button" disabled>মুছুন</button>
+      </div>
+
+      <div class="session-tabs" id="sessionTabs">
+        <button type="button" class="session-tab" data-session="রজনী">
+          🌸 রজনী <span class="st-count" id="stCountRose">0</span>
+        </button>
+        <button type="button" class="session-tab" data-session="গাঁদা">
+          🌺 গাঁদা <span class="st-count" id="stCountMarigold">0</span>
+        </button>
       </div>
 
       <div class="day-nav" id="dayNav">
@@ -177,18 +188,22 @@
       </div>
 
       <div class="history-totals" id="historyTotals">
+
         <div class="total-row">
           <span>📦 মোট কাঁচামাল:</span>
           <strong id="sumRawWeight">0 কেজি</strong>
         </div>
+
         <div class="total-row">
           <span>⚖️ মোট পাকা ওজন:</span>
           <strong id="sumWeight">0 কেজি</strong>
         </div>
+
         <div class="total-row">
           <span>📈 গড় এভারেজ:</span>
           <strong id="sumAvg">₹0</strong>
         </div>
+
         <div class="payment-breakdown">
           <div class="pay-box paid">
             <div class="label">মোট পেমেন্ট</div>
@@ -203,16 +218,19 @@
             <div class="value" id="sumRefund">₹0</div>
           </div>
         </div>
+
         <div class="total-row highlight" style="margin-top:12px;">
           <span>💰 সর্বমোট দাম:</span>
           <strong id="sumTotal">₹0</strong>
         </div>
+
       </div>
 
       <div class="history-actions" id="historyActions">
-        <button class="btn-action whatsapp" id="btnShareWA">📤 শেয়ার</button>
-        <button class="btn-action" id="btnPrint" style="border-color:#10b981;color:#10b981;">🖨 প্রিন্ট</button>
+        <button class="btn-action whatsapp" id="btnShareWA" type="button">📤 শেয়ার</button>
+        <button class="btn-action" id="btnPrint" type="button" style="border-color:#10b981;color:#10b981;">🖨 প্রিন্ট</button>
       </div>
+
     </div>
   </div>
 </div>
@@ -223,7 +241,7 @@
     <a href="https://banglagolpogalaxy.github.io/portfolio/sitemap.html" class="sitemap-link">🗺️ সাইটম্যাপ</a>
     <span class="footer-credit">© <span id="year"></span> Made with ❤️ by <strong>Milan Biswas</strong></span>
   </footer>
-  <button id="openContactBtn" class="fab-btn" title="মতামত দিন">মতামত</button>
+  <button id="openContactBtn" class="fab-btn" type="button" title="মতামত দিন">মতামত</button>
 </div>
 
 <!-- ============ Payment Modal ============ -->
@@ -231,7 +249,7 @@
   <div class="modal">
     <div class="modal-head">
       <div class="modal-title">💰 পেমেন্ট তথ্য</div>
-      <button class="btn-delete-modal" id="btnDeleteModal" title="Delete">🗑️</button>
+      <button class="btn-delete-modal" id="btnDeleteModal" type="button" title="Delete">🗑️</button>
     </div>
     <div class="form-group" style="margin-bottom:8px;">
       <label>নাম</label>
@@ -250,9 +268,9 @@
       <strong id="remainingAmount">₹0</strong>
     </div>
     <div class="modal-actions">
-      <button class="btn-modal-cancel" id="btnCloseModal">বাতিল</button>
-      <button class="btn-modal-settle" id="btnSettleModal">মিটিয়ে দিন</button>
-      <button class="btn-modal-save" id="btnSaveModal">সেভ</button>
+      <button class="btn-modal-cancel" id="btnCloseModal" type="button">বাতিল</button>
+      <button class="btn-modal-settle" id="btnSettleModal" type="button">মিটিয়ে দিন</button>
+      <button class="btn-modal-save" id="btnSaveModal" type="button">সেভ</button>
     </div>
   </div>
 </div>
@@ -260,7 +278,7 @@
 <!-- ============ Contact Modal ============ -->
 <div class="contact-modal no-print" id="contactModal">
   <div class="contact-box">
-    <button class="close-btn" id="closeContactBtn">&times;</button>
+    <button class="close-btn" id="closeContactBtn" type="button">&times;</button>
     <h3>📩 যোগাযোগ করুন</h3>
     <form action="https://formspree.io/f/mpqowyld" method="POST">
       <input type="text" name="name" placeholder="আপনার নাম" required>
