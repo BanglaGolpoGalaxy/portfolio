@@ -89,24 +89,16 @@ function injectWasteToggle(){
   btn.setAttribute('role','button');btn.setAttribute('tabindex','-1');
   wrap.appendChild(btn);
 
-  let lastDown=0;
-  function doTap(){
+  btn.addEventListener('click',e=>{
+    e.preventDefault();e.stopPropagation();
+    if(btn.classList.contains('disabled'))return;
     if(pending())return toast('আগে সেভ বা বাতিল করুন');
     if(inp.disabled)return;
+    
     const cur=Number(inp.value)||0;
     if(cur===0)setWasteValue(currentWasteDefault());
     else setWasteValue(0);
     inp.blur();
-  }
-  btn.addEventListener('pointerdown',e=>{
-    e.preventDefault();e.stopPropagation();
-    lastDown=Date.now();
-    doTap();
-  });
-  btn.addEventListener('click',e=>{
-    e.preventDefault();e.stopPropagation();
-    if(Date.now()-lastDown<400)return;
-    doTap();
   });
 
   inp.addEventListener('input',()=>{
@@ -428,7 +420,7 @@ cM?.addEventListener('click',e=>{if(e.target===cM)cM.classList.remove('show')});
 if(window.visualViewport){const vv=window.visualViewport;const chk=()=>document.body.classList.toggle('keyboard-open',(innerHeight-vv.height)>150);vv.addEventListener('resize',chk);vv.addEventListener('scroll',chk);chk()}
 document.querySelectorAll('#calcView input').forEach(i=>i.addEventListener('keypress',e=>{if(e.key==='Enter'){e.preventDefault();$('#btnCalculate')?.click()}}));
 
-/* === Quick pick - Bulletproof keyboard prevention === */
+/* === Quick pick - Stable click handling === */
 function makeQuickPick(id,vals){
   const inp=$('#'+id);if(!inp)return;
   const parent=inp.parentNode;
@@ -451,7 +443,7 @@ function makeQuickPick(id,vals){
       inp.value=v;
       inp.dispatchEvent(new Event('input',{bubbles:true}));
       inp.blur();
-      hide();
+      hidePop();
     };
     pop.appendChild(b);
   });
@@ -463,15 +455,17 @@ function makeQuickPick(id,vals){
     inp.value='';
     inp.dispatchEvent(new Event('input',{bubbles:true}));
     inp.blur();
-    hide();
+    hidePop();
   };
   pop.appendChild(clr);
   document.body.appendChild(pop);
 
-  function show(){
+  let isOpen = false;
+
+  function showPop(){
     const r=wrap.getBoundingClientRect();
     const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;
-    const estimateH=Math.min(280,(vals.length+1)*40);
+    const estimateH=Math.min(280,(vals.length+1)*38);
     let top = r.bottom + 4;
     if (top + estimateH > vh) {
       top = r.top - estimateH - 4; 
@@ -480,36 +474,37 @@ function makeQuickPick(id,vals){
     
     pop.style.position='fixed';
     pop.style.top=top+'px';
-    pop.style.left=r.left+'px';
-    pop.style.width=Math.max(r.width, 150)+'px';
+    // Align popup to the right edge of the input
+    pop.style.left=(r.right - 120) + 'px';
     pop.classList.add('show');
+    isOpen = true;
   }
-  function hide(){pop.classList.remove('show')}
 
-  let lastDown=0;
-  function doTap(){
-    if(inp.disabled)return;
-    inp.blur();
-    if(pop.classList.contains('show')){hide()}
-    else{show()}
+  function hidePop(){
+    pop.classList.remove('show');
+    isOpen = false;
   }
-  btn.addEventListener('pointerdown',e=>{
-    e.preventDefault();e.stopPropagation();
-    lastDown=Date.now();
-    doTap();
-  });
+
+  // Use click for stable toggling
   btn.addEventListener('click',e=>{
     e.preventDefault();e.stopPropagation();
-    if(Date.now()-lastDown<400)return;
-    doTap();
+    if(btn.classList.contains('disabled'))return;
+    if(inp.disabled)return;
+    inp.blur(); // Ensure keyboard does not open
+    
+    if(isOpen) hidePop();
+    else showPop();
   });
 
   document.addEventListener('pointerdown',e=>{
-    if(!wrap.contains(e.target)&&!pop.contains(e.target))hide();
+    if(isOpen && !wrap.contains(e.target) && !pop.contains(e.target)){
+      hidePop();
+    }
   });
-  window.addEventListener('resize',hide);
-  window.addEventListener('scroll',hide,{passive:true});
-  if(window.visualViewport)window.visualViewport.addEventListener('resize',hide);
+  
+  window.addEventListener('resize',hidePop);
+  window.addEventListener('scroll',hidePop,{passive:true});
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',hidePop);
 }
 
 function ensureCancel(){
@@ -540,7 +535,7 @@ function forceDayNav(){
   const anchor=card.querySelector('.session-tabs')||card.querySelector('.history-header');
   if(!anchor)return;
   const nav=document.createElement('div');nav.className='day-nav';nav.id='dayNav';
-  nav.innerHTML='<button type="button" id="dayPrev">◀</button><div class="day-info"><div id="dayLabel">আজ</div><div id="dayCount" class="day-count">0 টি</div></div><button type="button" id="dayNext">▶</button>';
+  nav.innerHTML='<button type="button" id="dayPrev">◀</button><div class="day-info"><div id="dayLabel">আজ</div><div class="day-count" id="dayCount">0 টি</div></div><button type="button" id="dayNext">▶</button>';
   anchor.insertAdjacentElement('afterend',nav);
 }
 
