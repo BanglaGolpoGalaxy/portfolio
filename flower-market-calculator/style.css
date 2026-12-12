@@ -77,9 +77,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 .res-exact{font-size:9.5px;color:#64748b;font-weight:600;margin-top:2px;font-style:italic;line-height:1.2;display:block}
 .result-total .res-exact{flex-basis:100%;text-align:right;color:rgba(253,230,138,.7);font-size:10px;margin-top:4px}
 
-/* ================================================================
- * QUICK-PICK (▼) - Small button inside input
- * ================================================================ */
+/* Quick-Pick - Small button, narrow popup */
 .qp-wrap{position:relative;display:flex;align-items:center;width:100%}
 .qp-wrap input{flex:1;min-width:0;padding-right:38px!important}
 .qp-btn{
@@ -97,7 +95,6 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 .qp-btn:active{filter:brightness(.85)}
 .qp-btn.disabled{opacity:.4;pointer-events:none}
 
-/* Popup (Narrower width) */
 .qp-popup{
   position:fixed;width:120px;max-height:280px;overflow-y:auto;
   background:#fff;border:1.5px solid #4f46e5;border-radius:10px;
@@ -117,9 +114,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
 .qp-popup .qp-clear{background:#fef2f2;color:#dc2626;border-top:1px solid #fecaca;margin-top:3px;border-radius:6px}
 .qp-popup .qp-clear:hover{background:#fee2e2}
 
-/* ================================================================
- * WASTE TOGGLE - Small button inside input
- * ================================================================ */
+/* Waste toggle */
 .waste-wrap{position:relative;display:flex;align-items:center;width:100%}
 .waste-wrap input{flex:1;min-width:0;padding-right:48px!important}
 .waste-tgl-btn{
