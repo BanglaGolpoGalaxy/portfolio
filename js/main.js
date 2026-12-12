@@ -372,7 +372,7 @@ const projects = [
   {
     title: "🌻 ফুল বাজার ক্যালকুলেটর (Flower Market Calculator)",
     description: "ফুল ব্যবসায়ীদের জন্য সহজ ও নির্ভুল ওজন ও দাম হিসাব করার ক্যালকুলেটর। পাকা ওজন, বর্জ্য বাদ এবং পেমেন্ট ট্র্যাকিং সুবিধা সহ।",
-    image: "flower-market-calculator/icon-512.png",
+    image: "images/flower-market-calc.svg",
     link: "flocalculatorwer-market-calculator/index.html",
     btnText: "ব্যবহার করুন →",
     tech: ["HTML", "CSS", "JS", "PWA"]
