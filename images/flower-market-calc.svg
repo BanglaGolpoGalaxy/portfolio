@@ -1,12 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340">
   <defs>
+    <!-- নতুন ভাইব্রেন্ট ব্যাকগ্রাউন্ড গ্রেডিয়েন্ট (সানসেট ভাইব) -->
     <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b0f19" />
-      <stop offset="100%" stop-color="#1e1b4b" />
+      <stop offset="0%" stop-color="#4c1d95" /> <!-- Deep Purple -->
+      <stop offset="50%" stop-color="#be123c" /> <!-- Rose Red -->
+      <stop offset="100%" stop-color="#ea580c" /> <!-- Orange -->
     </linearGradient>
+    
+    <!-- ক্যালকুলেটর বডি গ্রেডিয়েন্ট -->
     <linearGradient id="calc-body" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#312e81" />
-      <stop offset="100%" stop-color="#1e1b4b" />
+      <stop offset="0%" stop-color="#1e1b4b" />
+      <stop offset="100%" stop-color="#0f172a" />
     </linearGradient>
     <linearGradient id="screen-grad" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#0f172a" />
@@ -18,10 +22,10 @@
     </linearGradient>
     <linearGradient id="text-grad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#ffffff" />
-      <stop offset="100%" stop-color="#c7d2fe" />
+      <stop offset="100%" stop-color="#fef08a" />
     </linearGradient>
     <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="10" stdDeviation="15" flood-color="#000" flood-opacity="0.5"/>
+      <feDropShadow dx="0" dy="15" stdDeviation="15" flood-color="#000" flood-opacity="0.4"/>
     </filter>
     <filter id="glow-effect">
       <feGaussianBlur stdDeviation="4" result="blur"/>
@@ -34,49 +38,58 @@
 
   <!-- Background -->
   <rect width="600" height="340" fill="url(#bg-grad)" />
-  <circle cx="100" cy="50" r="120" fill="#4f46e5" opacity="0.15" />
-  <circle cx="550" cy="300" r="150" fill="#a78bfa" opacity="0.1" />
-  <path d="M 0 340 L 0 250 Q 150 200 300 340 Z" fill="#4f46e5" opacity="0.05" />
+  
+  <!-- Abstract Background Shapes -->
+  <circle cx="100" cy="50" r="140" fill="#ffffff" opacity="0.1" />
+  <circle cx="550" cy="300" r="180" fill="#ffffff" opacity="0.08" />
+  <path d="M 0 340 L 0 200 Q 200 250 400 340 Z" fill="#000000" opacity="0.1" />
 
   <!-- Titles -->
   <text x="40" y="60" font-family="'Noto Sans Bengali', Arial, sans-serif" font-size="28" font-weight="800" fill="url(#text-grad)">🌻 ফুল বাজার ক্যালকুলেটর</text>
-  <text x="40" y="85" font-family="'Noto Sans Bengali', Arial, sans-serif" font-size="14" font-weight="500" fill="#818cf8">স্মার্ট, দ্রুত এবং ১০০% নির্ভুল হিসাব</text>
+  <text x="40" y="85" font-family="'Noto Sans Bengali', Arial, sans-serif" font-size="14" font-weight="500" fill="#fbcfe8">স্মার্ট, দ্রুত এবং ১০০% নির্ভুল হিসাব</text>
 
-  <!-- Animated Features (Fade In sequentially) -->
-  <g transform="translate(40, 130)" font-family="'Noto Sans Bengali', Arial, sans-serif" font-size="15" font-weight="600" fill="#cbd5e1">
+  <!-- ================= ANIMATED FEATURES (Stays visible) ================= -->
+  <!-- 9 সেকেন্ডের একটি লুপ। লেখাগুলো পরপর আসবে এবং ৯ সেকেন্ড শেষ হওয়া পর্যন্ত স্ক্রিনে থাকবে। -->
+  <g transform="translate(40, 130)" font-family="'Noto Sans Bengali', Arial, sans-serif" font-size="15" font-weight="600" fill="#ffffff">
+    
     <!-- Feature 1 -->
     <g opacity="0">
-      <animate attributeName="opacity" values="0;1;1;1;0" dur="8s" repeatCount="indefinite" keyTimes="0;0.05;0.9;0.95;1" />
-      <rect x="0" y="0" width="20" height="20" rx="4" fill="#22c55e" opacity="0.2" />
-      <text x="0" y="15" font-size="14" fill="#4ade80">✔</text>
-      <text x="30" y="15">রজনী ও গাঁদার আলাদা হিস্ট্রি</text>
+      <!-- 0s: start, 0.5s: visible, 8s: fade out, 9s: reset -->
+      <animate attributeName="opacity" values="0; 1; 1; 0" dur="9s" repeatCount="indefinite" keyTimes="0; 0.1; 0.95; 1" />
+      <rect x="0" y="0" width="22" height="22" rx="6" fill="#22c55e" opacity="0.8" />
+      <text x="4" y="16" font-size="14" fill="#ffffff">✔</text>
+      <text x="32" y="16">রজনী ও গাঁদার আলাদা হিস্ট্রি</text>
     </g>
+
     <!-- Feature 2 -->
     <g transform="translate(0, 35)" opacity="0">
-      <animate attributeName="opacity" values="0;0;1;1;0" dur="8s" repeatCount="indefinite" keyTimes="0;0.1;0.15;0.9;0.95" />
-      <rect x="0" y="0" width="20" height="20" rx="4" fill="#fbbf24" opacity="0.2" />
-      <text x="0" y="15" font-size="14" fill="#fbbf24">✔</text>
-      <text x="30" y="15">অটো বর্জ্য ও কুইক সিলেকশন</text>
+      <!-- 1.5s: start, 2s: visible, 8s: fade out, 9s: reset -->
+      <animate attributeName="opacity" values="0; 0; 1; 1; 0" dur="9s" repeatCount="indefinite" keyTimes="0; 0.15; 0.25; 0.95; 1" />
+      <rect x="0" y="0" width="22" height="22" rx="6" fill="#fbbf24" opacity="0.8" />
+      <text x="4" y="16" font-size="14" fill="#ffffff">✔</text>
+      <text x="32" y="16">অটো বর্জ্য ও কুইক সিলেকশন</text>
     </g>
+
     <!-- Feature 3 -->
     <g transform="translate(0, 70)" opacity="0">
-      <animate attributeName="opacity" values="0;0;1;1;0" dur="8s" repeatCount="indefinite" keyTimes="0;0.2;0.25;0.9;0.95" />
-      <rect x="0" y="0" width="20" height="20" rx="4" fill="#60a5fa" opacity="0.2" />
-      <text x="0" y="15" font-size="14" fill="#60a5fa">✔</text>
-      <text x="30" y="15">ইন্টারনেট ছাড়াই (PWA) কাজ করে</text>
+      <!-- 2.5s: start, 3s: visible, 8s: fade out, 9s: reset -->
+      <animate attributeName="opacity" values="0; 0; 1; 1; 0" dur="9s" repeatCount="indefinite" keyTimes="0; 0.25; 0.35; 0.95; 1" />
+      <rect x="0" y="0" width="22" height="22" rx="6" fill="#38bdf8" opacity="0.8" />
+      <text x="4" y="16" font-size="14" fill="#ffffff">✔</text>
+      <text x="32" y="16">ইন্টারনেট ছাড়াই (PWA) কাজ করে</text>
     </g>
   </g>
 
   <!-- CTA Button -->
   <g transform="translate(40, 250)">
-    <rect width="160" height="40" rx="20" fill="#4f46e5" filter="url(#shadow)" />
-    <text x="80" y="26" font-family="'Noto Sans Bengali', Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">ক্যালকুলেটরটি ব্যবহার করুন →</text>
+    <rect width="160" height="40" rx="20" fill="#ffffff" filter="url(#shadow)" />
+    <text x="80" y="26" font-family="'Noto Sans Bengali', Arial, sans-serif" font-size="14" font-weight="800" fill="#4c1d95" text-anchor="middle">ব্যবহার করুন →</text>
   </g>
 
   <!-- ================= CALCULATOR & ANIMATION ================= -->
   <g transform="translate(380, 60)">
     <!-- Floating Gold Coins Animation -->
-    <g opacity="0.8">
+    <g opacity="0.9">
       <g>
         <animateTransform attributeName="transform" type="translate" values="0,0; 0,-15; 0,0" dur="3s" repeatCount="indefinite" />
         <circle cx="20" cy="40" r="14" fill="#fbbf24" />
@@ -84,39 +97,39 @@
       </g>
       <g>
         <animateTransform attributeName="transform" type="translate" values="0,0; 0,-10; 0,0" dur="2.5s" repeatCount="indefinite" />
-        <circle cx="170" cy="20" r="10" fill="#fbbf24" opacity="0.6" />
+        <circle cx="170" cy="20" r="10" fill="#fbbf24" opacity="0.8" />
         <text x="170" y="24" font-family="sans-serif" font-size="10" font-weight="bold" fill="#78350f" text-anchor="middle">₹</text>
       </g>
     </g>
 
     <!-- Calculator Body -->
     <g filter="url(#shadow)">
-      <rect x="20" y="50" width="140" height="200" rx="20" fill="url(#calc-body)" stroke="#6366f1" stroke-width="2" />
+      <rect x="20" y="50" width="140" height="200" rx="20" fill="url(#calc-body)" stroke="#fbbf24" stroke-width="2" />
       
       <!-- Calculator Screen -->
       <rect x="35" y="70" width="110" height="45" rx="8" fill="url(#screen-grad)" stroke="#334155" stroke-width="1" />
       
       <!-- ANIMATED SCREEN TEXT -->
-      <g font-family="monospace" font-size="24" font-weight="bold" fill="#4ade80" text-anchor="end">
+      <g font-family="monospace" font-size="22" font-weight="bold" fill="#4ade80" text-anchor="end">
         <!-- Step 1: Weight -->
-        <text x="130" y="100" opacity="0">
-          <animate attributeName="opacity" values="0;1;1;0;0;0" dur="6s" repeatCount="indefinite" keyTimes="0;0.1;0.3;0.4;0.8;1" />
+        <text x="135" y="100" opacity="0">
+          <animate attributeName="opacity" values="0; 1; 1; 0" dur="9s" repeatCount="indefinite" keyTimes="0; 0.05; 0.3; 0.35" />
           5.0 kg
         </text>
         <!-- Step 2: Rate -->
-        <text x="130" y="100" opacity="0">
-          <animate attributeName="opacity" values="0;0;0;1;1;0" dur="6s" repeatCount="indefinite" keyTimes="0;0.35;0.4;0.45;0.6;0.7" />
+        <text x="135" y="100" opacity="0">
+          <animate attributeName="opacity" values="0; 0; 1; 1; 0" dur="9s" repeatCount="indefinite" keyTimes="0; 0.35; 0.4; 0.6; 0.65" />
           ₹90/kg
         </text>
         <!-- Step 3: Total Result -->
-        <text x="130" y="100" opacity="0">
-          <animate attributeName="opacity" values="0;0;0;1;1;1" dur="6s" repeatCount="indefinite" keyTimes="0;0.65;0.7;0.75;0.95;1" />
+        <text x="135" y="100" opacity="0">
+          <animate attributeName="opacity" values="0; 0; 1; 1; 1" dur="9s" repeatCount="indefinite" keyTimes="0; 0.65; 0.7; 0.9; 1" />
           ₹450.0
         </text>
       </g>
       
       <!-- Buttons Grid -->
-      <g fill="#cbd5e1" opacity="0.3">
+      <g fill="#cbd5e1" opacity="0.2">
         <rect x="35" y="135" width="20" height="20" rx="6" /><rect x="65" y="135" width="20" height="20" rx="6" /><rect x="95" y="135" width="20" height="20" rx="6" /><rect x="125" y="135" width="20" height="20" rx="6" />
         <rect x="35" y="165" width="20" height="20" rx="6" /><rect x="65" y="165" width="20" height="20" rx="6" /><rect x="95" y="165" width="20" height="20" rx="6" /><rect x="125" y="165" width="20" height="20" rx="6" />
         <rect x="35" y="195" width="20" height="20" rx="6" /><rect x="65" y="195" width="20" height="20" rx="6" /><rect x="95" y="195" width="20" height="20" rx="6" />
@@ -125,18 +138,16 @@
       <!-- Animated Calculate Button (Pulsing effect) -->
       <g>
         <rect x="125" y="195" width="20" height="20" rx="6" fill="url(#btn-glow)" filter="url(#glow-effect)">
-          <!-- Pulsing animation every 6 seconds -->
-          <animate attributeName="opacity" values="1;1;0.4;1;1" dur="6s" repeatCount="indefinite" keyTimes="0;0.65;0.7;0.75;1" />
+          <animate attributeName="opacity" values="1; 1; 0.4; 1; 1" dur="9s" repeatCount="indefinite" keyTimes="0; 0.65; 0.7; 0.75; 1" />
         </rect>
         <path d="M130 205 L140 205 M140 205 L135 200 M140 205 L135 210" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
-      
       <rect x="35" y="225" width="110" height="12" rx="6" fill="#4f46e5" opacity="0.8" />
     </g>
 
     <!-- Sunflower (Animated Hovering) -->
     <g transform="translate(20, 20)">
-      <animateTransform attributeName="transform" type="translate" values="20,20; 20,15; 20,20" dur="4s" repeatCount="indefinite" />
+      <animateTransform attributeName="transform" type="translate" values="20,20; 20,12; 20,20" dur="4s" repeatCount="indefinite" />
       <circle cx="0" cy="0" r="18" fill="#fcd34d" /><circle cx="0" cy="0" r="8" fill="#78350f" />
       <path d="M0 -24 Q8 -16 0 -10 Q-8 -16 0 -24" fill="#fbbf24" /><path d="M24 0 Q16 8 10 0 Q16 -8 24 0" fill="#fbbf24" />
       <path d="M0 24 Q8 16 0 10 Q-8 16 0 24" fill="#fbbf24" /><path d="M-24 0 Q-16 -8 -10 0 Q-16 8 -24 0" fill="#fbbf24" />
@@ -144,7 +155,7 @@
 
     <!-- Marigold (Animated Hovering) -->
     <g transform="translate(160, 260)">
-      <animateTransform attributeName="transform" type="translate" values="160,260; 160,265; 160,260" dur="3.5s" repeatCount="indefinite" />
+      <animateTransform attributeName="transform" type="translate" values="160,260; 160,268; 160,260" dur="3.5s" repeatCount="indefinite" />
       <circle cx="0" cy="0" r="16" fill="#ef4444" /><circle cx="0" cy="0" r="10" fill="#dc2626" /><circle cx="0" cy="0" r="4" fill="#b91c1c" />
       <path d="M-18 0 L18 0 M0 -18 L0 18 M-13 -13 L13 13 M-13 13 L13 -13" stroke="#fca5a5" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
     </g>
