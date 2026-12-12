@@ -89,6 +89,10 @@ function injectWasteToggle(){
   btn.setAttribute('role','button');btn.setAttribute('tabindex','-1');
   wrap.appendChild(btn);
 
+  btn.addEventListener('pointerdown', e => {
+    e.preventDefault(); 
+  });
+
   btn.addEventListener('click',e=>{
     e.preventDefault();e.stopPropagation();
     if(btn.classList.contains('disabled'))return;
@@ -240,7 +244,7 @@ $('#btnSave')?.addEventListener('click',()=>{
   clearCalc('partial');$('#rawWeight')?.focus();
 });
 
-/* === Render history — newest first, serial descending === */
+/* === Render history === */
 function renderHist(){
   const activeId=getTypeId();
   const activeObj=getTypeObj(activeId);
@@ -420,7 +424,7 @@ cM?.addEventListener('click',e=>{if(e.target===cM)cM.classList.remove('show')});
 if(window.visualViewport){const vv=window.visualViewport;const chk=()=>document.body.classList.toggle('keyboard-open',(innerHeight-vv.height)>150);vv.addEventListener('resize',chk);vv.addEventListener('scroll',chk);chk()}
 document.querySelectorAll('#calcView input').forEach(i=>i.addEventListener('keypress',e=>{if(e.key==='Enter'){e.preventDefault();$('#btnCalculate')?.click()}}));
 
-/* === Quick pick - Stable click handling === */
+/* === Quick pick - Bulletproof === */
 function makeQuickPick(id,vals){
   const inp=$('#'+id);if(!inp)return;
   const parent=inp.parentNode;
@@ -461,12 +465,14 @@ function makeQuickPick(id,vals){
   document.body.appendChild(pop);
 
   let isOpen = false;
+  let openTime = 0;
 
   function showPop(){
     const r=wrap.getBoundingClientRect();
     const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;
     const estimateH=Math.min(280,(vals.length+1)*38);
     let top = r.bottom + 4;
+    
     if (top + estimateH > vh) {
       top = r.top - estimateH - 4; 
     }
@@ -474,10 +480,10 @@ function makeQuickPick(id,vals){
     
     pop.style.position='fixed';
     pop.style.top=top+'px';
-    // Align popup to the right edge of the input
     pop.style.left=(r.right - 120) + 'px';
     pop.classList.add('show');
     isOpen = true;
+    openTime = Date.now();
   }
 
   function hidePop(){
@@ -485,26 +491,43 @@ function makeQuickPick(id,vals){
     isOpen = false;
   }
 
-  // Use click for stable toggling
+  // PREVENT KEYBOARD FROM OPENING
+  btn.addEventListener('pointerdown', e => {
+    e.preventDefault(); 
+  });
+
+  // TOGGLE POPUP
   btn.addEventListener('click',e=>{
     e.preventDefault();e.stopPropagation();
     if(btn.classList.contains('disabled'))return;
     if(inp.disabled)return;
-    inp.blur(); // Ensure keyboard does not open
     
-    if(isOpen) hidePop();
-    else showPop();
+    if(isOpen) {
+      hidePop();
+    } else {
+      inp.blur(); // Force keyboard close if open
+      showPop();
+    }
   });
 
+  // CLOSE ON OUTSIDE CLICK
   document.addEventListener('pointerdown',e=>{
     if(isOpen && !wrap.contains(e.target) && !pop.contains(e.target)){
       hidePop();
     }
   });
   
-  window.addEventListener('resize',hidePop);
-  window.addEventListener('scroll',hidePop,{passive:true});
-  if(window.visualViewport)window.visualViewport.addEventListener('resize',hidePop);
+  // CLOSE ON SCROLL/RESIZE (With 500ms delay to avoid keyboard-close glitch)
+  const hideOnMove = () => {
+    if (isOpen && Date.now() - openTime > 500) hidePop();
+  };
+  
+  window.addEventListener('resize', hideOnMove);
+  window.addEventListener('scroll', hideOnMove, {passive:true, capture: true});
+  if(window.visualViewport) {
+    window.visualViewport.addEventListener('resize', hideOnMove);
+    window.visualViewport.addEventListener('scroll', hideOnMove, {passive: true});
+  }
 }
 
 function ensureCancel(){
