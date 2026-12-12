@@ -1,4 +1,4 @@
-const CACHE_NAME='flower-calc-v14';
+const CACHE_NAME='flower-calc-v15';
 const ASSETS=['./','./index.html','./style.css','./script.js','./manifest.json','./icon-192.png','./icon-512.png'];
 
 self.addEventListener('install',event=>{
