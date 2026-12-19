@@ -1,6 +1,6 @@
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(e=>console.log('SW:',e)));
 
-const HISTORY_KEY='flowerCalcHistory_v9',DRAFT_KEY='flowerCalcDraft_v5',LAST_TYPE_KEY='flowerCalcLastType',WASTE_ON_KEY='flowerCalcWasteOn',KEEP_DAYS=3,MAX_H=2000,DRAFT_TTL=24*60*60e3,DAY_MS=864e5,mem={};
+const HISTORY_KEY='flowerCalcHistory_v9',DRAFT_KEY='flowerCalcDraft_v5',LAST_TYPE_KEY='flowerCalcLastType',WASTE_ON_KEY='flowerCalcWasteOn',KEEP_DAYS=30,MAX_H=10000,DRAFT_TTL=24*60*60e3,DAY_MS=864e5,mem={};
 const storeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){mem[k]=v}};
 const storeGet=k=>{try{const v=localStorage.getItem(k);if(v!==null)return v}catch(e){}return mem[k]??null};
 const storeRemove=k=>{try{localStorage.removeItem(k)}catch(e){}delete mem[k]};
@@ -8,7 +8,13 @@ const $=s=>document.querySelector(s);
 
 /* === Rounding === */
 const round1=x=>Math.round(x*10+1e-10)/10;
+const round2=x=>Math.round(x*100+1e-10)/100;
 const fmt1=n=>!isFinite(n)?'—':round1(n).toLocaleString('en-IN',{maximumFractionDigits:1});
+const fmtKg=n=>{
+  if(!isFinite(n))return'—';
+  const r=round2(n);
+  return r.toLocaleString('en-IN',{maximumFractionDigits:2});
+};
 const fmtN=(n,d)=>{if(!isFinite(n))return'—';const p=Math.pow(10,d);return(Math.round(n*p+1e-10)/p).toLocaleString('en-IN',{maximumFractionDigits:d})};
 
 /* === Price → nearest 10: last digit ≤6 down, ≥7 up === */
@@ -19,10 +25,19 @@ const r10=n=>{
   return l<=6?r-l:r+(10-l);
 };
 
+/* === Rajani even-kg deduction rule === */
+function evenKgForRajani(rw){
+  if(!(rw>0))return 0;
+  const whole=Math.floor(rw+1e-9);
+  const frac=rw-whole;
+  if(whole%2===0)return whole;
+  return frac>=0.5-1e-9?whole+1:Math.max(0,whole-1);
+}
+
 /* === TYPES === */
 const TYPES=[
   {id:'rajani',bn:'রজনী',icon:'🌸',waste:50},
-  {id:'ganda',bn:'গাঁদা',icon:'🌺',waste:100}
+  {id:'ganda',bn:'গাঁদা লুজ',icon:'🌺',waste:100}
 ];
 const TYPE_BY_ID={},TYPE_BY_BN={},TYPE_BY_ICON={};
 TYPES.forEach(t=>{TYPE_BY_ID[t.id]=t;TYPE_BY_BN[t.bn]=t;TYPE_BY_ICON[t.icon]=t});
@@ -33,13 +48,21 @@ function normTypeId(v){
   if(TYPE_BY_ID[s])return s;
   if(TYPE_BY_BN[s])return TYPE_BY_BN[s].id;
   if(TYPE_BY_ICON[s])return TYPE_BY_ICON[s].id;
-  for(const t of TYPES){if(s.includes(t.bn)||s.includes(t.icon))return t.id}
+  if(s==='গাঁদা'||s.includes('গাঁদা')||s.includes('🌺'))return 'ganda';
+  if(s.includes('রজনী')||s.includes('🌸'))return 'rajani';
   return TYPES[0].id;
 }
 
 const dateKey=ts=>{const d=new Date(ts||Date.now());return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const dateKeyToTs=dk=>{const[y,m,d]=dk.split('-').map(Number);return new Date(y,m-1,d).getTime()};
-const dateLabel=dk=>{const t=dateKey(),y=dateKey(Date.now()-DAY_MS),db=dateKey(Date.now()-2*DAY_MS);if(dk===t)return'আজ';if(dk===y)return'গতকাল';if(dk===db)return'পরশু';return dk.split('-').reverse().join('/')};
+const dateLabel=dk=>{
+  const t=dateKey(),y=dateKey(Date.now()-DAY_MS),db=dateKey(Date.now()-2*DAY_MS);
+  if(dk===t)return'আজ';
+  if(dk===y)return'গতকাল';
+  if(dk===db)return'পরশু';
+  const[Y,M,D]=dk.split('-');
+  return `${D}/${M}/${Y}`;
+};
 const sd=ts=>{const d=new Date(ts);return`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 const dd=ts=>{const d=new Date(ts);return`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
@@ -49,6 +72,15 @@ const toast=m=>{const t=$('#toast');if(!t)return;t.textContent=m;t.classList.add
 let calcData=null,editId=null,histCache=null,viewDate=dateKey();
 let wasteEnabled=storeGet(WASTE_ON_KEY)!=='false';
 const pending=()=>calcData!==null;
+
+/* === 30-day valid list === */
+function getValidDays(){
+  const arr=[];
+  for(let i=0;i<KEEP_DAYS;i++){
+    arr.push(dateKey(Date.now()-i*DAY_MS));
+  }
+  return arr;
+}
 
 /* === Type helpers === */
 function getTypeId(){const sel=$('#sessionSelect');if(!sel)return TYPES[0].id;return normTypeId(sel.value)}
@@ -89,16 +121,13 @@ function injectWasteToggle(){
   btn.setAttribute('role','button');btn.setAttribute('tabindex','-1');
   wrap.appendChild(btn);
 
-  btn.addEventListener('pointerdown', e => {
-    e.preventDefault(); 
-  });
+  btn.addEventListener('pointerdown',e=>{e.preventDefault()});
 
   btn.addEventListener('click',e=>{
     e.preventDefault();e.stopPropagation();
     if(btn.classList.contains('disabled'))return;
     if(pending())return toast('আগে সেভ বা বাতিল করুন');
     if(inp.disabled)return;
-    
     const cur=Number(inp.value)||0;
     if(cur===0)setWasteValue(currentWasteDefault());
     else setWasteValue(0);
@@ -128,12 +157,12 @@ function setExact(id,txt){const el=$('#'+id+'Exact');if(el)el.textContent=txt}
 
 function renderResults(d){
   if(!d)return;
-  const rd=$('#resDeduct');if(rd)rd.textContent=fmt1(d.deduction)+' কেজি';
-  setExact('resDeduct',fmtN(d.dedExact??d.deduction,3)+' কেজি');
-  const rf=$('#resFinalWeight');if(rf)rf.textContent=fmt1(d.finalWeight)+' কেজি';
-  setExact('resFinalWeight',fmtN(d.finalExact??d.finalWeight,3)+' কেজি');
+  const rd=$('#resDeduct');if(rd)rd.textContent=fmtKg(d.deduction)+' কেজি';
+  setExact('resDeduct','প্রকৃত: '+fmtN(d.dedExact??d.deduction,3)+' কেজি');
+  const rf=$('#resFinalWeight');if(rf)rf.textContent=fmtKg(d.finalWeight)+' কেজি';
+  setExact('resFinalWeight','প্রকৃত: '+fmtN(d.finalExact??d.finalWeight,3)+' কেজি');
   const rt=$('#resTotal');if(rt)rt.textContent='₹'+fmt1(d.totalPrice);
-  setExact('resTotal','₹'+fmtN(d.priceExact??d.totalPrice,2));
+  setExact('resTotal','প্রকৃত: ₹'+fmtN(d.priceExact??d.totalPrice,2));
   $('#resultsBox')?.classList.add('show');
 }
 
@@ -172,7 +201,7 @@ function restoreDraft(){
   }catch(e){storeRemove(DRAFT_KEY)}
 }
 
-/* === History === */
+/* === History (auto delete > 30 days) === */
 function loadHist(){
   if(histCache)return histCache;
   const raw=storeGet(HISTORY_KEY);if(!raw)return histCache=[];
@@ -189,7 +218,7 @@ function saveHist(a){
   histCache=a.slice(0,MAX_H);const j=JSON.stringify(histCache);
   try{localStorage.setItem(HISTORY_KEY,j);mem[HISTORY_KEY]=j}
   catch(e){
-    try{histCache=histCache.slice(0,Math.floor(histCache.length*.8));localStorage.setItem(HISTORY_KEY,JSON.stringify(histCache));toast('⚠️ স্টোরেজ পূর্ণ')}
+    try{histCache=histCache.slice(0,Math.floor(histCache.length*.8));localStorage.setItem(HISTORY_KEY,JSON.stringify(histCache));toast('⚠️ স্টোরেজ পূর্ণ — পুরনো ডেটা সরানো হয়েছে')}
     catch(e2){mem[HISTORY_KEY]=j;toast('⚠️ স্টোরেজ সমস্যা')}
   }
 }
@@ -207,23 +236,41 @@ function updateTypeTabsUI(activeId){
 }
 function getStatus(h){const t=h.totalPrice,r=h.received!=null?h.received:t,df=r-t;if(Math.abs(df)<.5)return{cls:'paid',text:'পেইড',amount:''};if(df>0)return{cls:'refund',text:'পাবো',amount:'₹'+fmt1(df)};return{cls:'due',text:'বাকি',amount:'₹'+fmt1(-df)}}
 
-/* === Calculate === */
+/* === Calculate (No bag rounding logic; exact bag weight preserved) === */
 $('#btnCalculate')?.addEventListener('click',()=>{
   if(pending())return toast('আগের হিসাব সেভ বা বাতিল করুন');
   const rw=Number($('#rawWeight')?.value),rt=Number($('#rate')?.value);
   const bag=Number($('#bagWeight')?.value)||0,waste=Number($('#waste')?.value)||0;
   if(!(rw>0)||!(rt>0))return toast('⚠️ সঠিক ওজন ও দর দিন');
   if(bag<0||waste<0)return toast('⚠️ ঋণাত্মক মান গ্রহণযোগ্য নয়');
-  const bagKg=bag/1000,wasteKg=(waste*rw)/1000;
-  const dedRawKg=bagKg+wasteKg;
-  const rawRounded=round1(rw),dedRounded=round1(dedRawKg);
-  const finalKg=round1(rawRounded-dedRounded);
+
+  const typeId=getTypeId();
+  const bagKg=bag/1000;
+  const exactWasteKg=(waste*rw)/1000;
+  const dedExactKg=bagKg+exactWasteKg;
+
+  let flowerDedKg;
+  if(typeId==='rajani'){
+    const evenKg=evenKgForRajani(rw);
+    flowerDedKg=round1((evenKg*waste)/1000);
+  }else{
+    flowerDedKg=round1((waste*rw)/1000);
+  }
+
+  const dedRawKg=bagKg+flowerDedKg;
+  const rawRounded=round1(rw);
+  const dedKg=round2(dedRawKg);
+  const finalKg=round2(rawRounded-dedKg);
   if(finalKg<=0)return toast('⚠️ বাদ দেওয়া ওজন বেশি');
   const price=r10(finalKg*rt);
+
+  const finalExact=rw-dedExactKg;
+  const priceExact=finalExact*rt;
+
   calcData={
     rawWeight:rw,roundedRaw:rawRounded,finalWeight:finalKg,rate:rt,
-    totalPrice:price,deduction:dedRounded,
-    dedExact:dedRawKg,finalExact:rw-dedRawKg,priceExact:(rw-dedRawKg)*rt
+    totalPrice:price,deduction:dedKg,
+    dedExact:dedExactKg,finalExact:finalExact,priceExact:priceExact
   };
   renderResults(calcData);lockUI(true);showCancel(true);saveDraft();
   setTimeout(()=>$('#resultsBox')?.scrollIntoView({block:'nearest',behavior:'smooth'}),100);
@@ -244,12 +291,13 @@ $('#btnSave')?.addEventListener('click',()=>{
   clearCalc('partial');$('#rawWeight')?.focus();
 });
 
-/* === Render history === */
+/* === Render history — newest first, serial descending, 30-day day-nav === */
 function renderHist(){
   const activeId=getTypeId();
   const activeObj=getTypeObj(activeId);
-  const today=dateKey(),valid=[today,dateKey(Date.now()-DAY_MS),dateKey(Date.now()-2*DAY_MS)];
-  if(!valid.includes(viewDate))viewDate=today;
+  const valid=getValidDays();
+  if(!valid.includes(viewDate))viewDate=valid[0];
+
   const all=loadHist();
   const typeAll=all.filter(h=>h.typeId===activeId);
   const arr=typeAll.filter(h=>h.date===viewDate).sort((a,b)=>b.timestamp-a.timestamp);
@@ -291,10 +339,10 @@ function renderHist(){
     bodyEl.innerHTML=arr.map((h,i)=>{
       const st=getStatus(h),rr=h.roundedRaw!=null?h.roundedRaw:h.rawWeight;
       return`<tr>
-        <td style="color:#64748b">${arr.length - i}</td>
+        <td style="color:#64748b">${arr.length-i}</td>
         <td style="text-align:left;padding-left:4px;font-weight:700;font-size:10.5px;word-break:break-word">${esc(h.name)}</td>
         <td>${fmt1(rr)}</td>
-        <td>${fmt1(h.finalWeight)}</td>
+        <td>${fmtKg(h.finalWeight)}</td>
         <td>₹${fmt1(h.rate)}</td>
         <td class="price-cell"><div class="price-amount">₹${fmt1(h.totalPrice)}</div><span class="status-badge ${st.cls}">${st.text} ${st.amount}</span><div class="print-date">${sd(h.timestamp)}</div></td>
         <td class="no-print"><button class="btn-row-menu" type="button" onclick="openPay('${esc(h.id)}')">⋮</button></td>
@@ -304,7 +352,7 @@ function renderHist(){
 
   const set=(s,v)=>{const e=$(s);if(e)e.textContent=v};
   set('#sumRawWeight',fmt1(tRaw)+' কেজি');
-  set('#sumWeight',fmt1(tF)+' কেজি');
+  set('#sumWeight',fmtKg(tF)+' কেজি');
   set('#sumAvg','₹'+fmt1(tF>0?tP/tF:0));
   set('#sumTotal','₹'+fmt1(tP));
   const paidEl=$('#sumPaid')||$('#sumReceived');if(paidEl)paidEl.textContent='₹'+fmt1(tPaid);
@@ -314,7 +362,12 @@ function renderHist(){
   set('#printMeta',`${activeObj.icon} ${activeObj.bn} — ${dateLabel(viewDate)} | ${dd(mn)}${dd(mn)!==dd(mx)?' → '+dd(mx):''} | ${arr.length}টি`);
 }
 
-function shiftDay(delta){const ts=dateKeyToTs(viewDate)+delta*DAY_MS;viewDate=dateKey(ts);renderHist()}
+function shiftDay(delta){
+  const valid=getValidDays();
+  const idx=valid.indexOf(viewDate);
+  const next=idx+delta;
+  if(next>=0&&next<valid.length){viewDate=valid[next];renderHist()}
+}
 document.addEventListener('click',e=>{
   if(e.target.closest('#dayPrev'))shiftDay(-1);
   if(e.target.closest('#dayNext'))shiftDay(1);
@@ -404,7 +457,7 @@ $('#btnShareWA')?.addEventListener('click',()=>{
   arr.sort((a,b)=>a.timestamp-b.timestamp);
   const paid=readTxt('#sumPaid')||readTxt('#sumReceived')||'₹0';
   let t=`🌻 *ফুল বাজার হিসাব*\n${activeObj.icon} *${activeObj.bn}*\n📅 ${dateLabel(viewDate)} (${dd(arr[0].timestamp)})\n\n`;
-  arr.forEach((h,i)=>{let n=h.name;if(n.length>8)n=n.substring(0,8)+'..';t+=`${i+1}. ${n} ${fmt1(h.finalWeight)} ×${fmt1(h.rate)} =${fmt1(h.totalPrice)}\n`});
+  arr.forEach((h,i)=>{let n=h.name;if(n.length>8)n=n.substring(0,8)+'..';t+=`${i+1}. ${n} ${fmtKg(h.finalWeight)} ×${fmt1(h.rate)} =${fmt1(h.totalPrice)}\n`});
   t+=`\n➖➖➖➖➖➖➖➖➖➖\n📦 Raw: ${readTxt('#sumRawWeight','0 কেজি')}\n⚖️ Final: ${readTxt('#sumWeight','0 কেজি')}\n📈 Avg: ${readTxt('#sumAvg','₹0')}\n💰 *Total: ${readTxt('#sumTotal','₹0')}*\n💵 Paid: ${paid}\n`;
   if(readNum('#sumDue')>0)t+=`⚠️ Due: ${readTxt('#sumDue','₹0')}\n`;
   if(readNum('#sumRefund')>0)t+=`🔄 Refund: ${readTxt('#sumRefund','₹0')}\n`;
@@ -424,7 +477,7 @@ cM?.addEventListener('click',e=>{if(e.target===cM)cM.classList.remove('show')});
 if(window.visualViewport){const vv=window.visualViewport;const chk=()=>document.body.classList.toggle('keyboard-open',(innerHeight-vv.height)>150);vv.addEventListener('resize',chk);vv.addEventListener('scroll',chk);chk()}
 document.querySelectorAll('#calcView input').forEach(i=>i.addEventListener('keypress',e=>{if(e.key==='Enter'){e.preventDefault();$('#btnCalculate')?.click()}}));
 
-/* === Quick pick - Bulletproof === */
+/* === Quick pick === */
 function makeQuickPick(id,vals){
   const inp=$('#'+id);if(!inp)return;
   const parent=inp.parentNode;
@@ -464,70 +517,38 @@ function makeQuickPick(id,vals){
   pop.appendChild(clr);
   document.body.appendChild(pop);
 
-  let isOpen = false;
-  let openTime = 0;
-
+  let isOpen=false,openTime=0;
   function showPop(){
     const r=wrap.getBoundingClientRect();
     const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;
     const estimateH=Math.min(280,(vals.length+1)*38);
-    let top = r.bottom + 4;
-    
-    if (top + estimateH > vh) {
-      top = r.top - estimateH - 4; 
-    }
-    if (top < 10) top = 10;
-    
+    let top=r.bottom+4;
+    if(top+estimateH>vh)top=r.top-estimateH-4;
+    if(top<10)top=10;
     pop.style.position='fixed';
     pop.style.top=top+'px';
-    pop.style.left=(r.right - 120) + 'px';
+    pop.style.left=(r.right-120)+'px';
     pop.classList.add('show');
-    isOpen = true;
-    openTime = Date.now();
+    isOpen=true;openTime=Date.now();
   }
+  function hidePop(){pop.classList.remove('show');isOpen=false}
 
-  function hidePop(){
-    pop.classList.remove('show');
-    isOpen = false;
-  }
-
-  // PREVENT KEYBOARD FROM OPENING
-  btn.addEventListener('pointerdown', e => {
-    e.preventDefault(); 
-  });
-
-  // TOGGLE POPUP
+  btn.addEventListener('pointerdown',e=>{e.preventDefault()});
   btn.addEventListener('click',e=>{
     e.preventDefault();e.stopPropagation();
     if(btn.classList.contains('disabled'))return;
     if(inp.disabled)return;
-    
-    if(isOpen) {
-      hidePop();
-    } else {
-      inp.blur(); // Force keyboard close if open
-      showPop();
-    }
+    if(isOpen)hidePop();
+    else{inp.blur();showPop()}
   });
 
-  // CLOSE ON OUTSIDE CLICK
   document.addEventListener('pointerdown',e=>{
-    if(isOpen && !wrap.contains(e.target) && !pop.contains(e.target)){
-      hidePop();
-    }
+    if(isOpen&&!wrap.contains(e.target)&&!pop.contains(e.target))hidePop();
   });
-  
-  // CLOSE ON SCROLL/RESIZE (With 500ms delay to avoid keyboard-close glitch)
-  const hideOnMove = () => {
-    if (isOpen && Date.now() - openTime > 500) hidePop();
-  };
-  
-  window.addEventListener('resize', hideOnMove);
-  window.addEventListener('scroll', hideOnMove, {passive:true, capture: true});
-  if(window.visualViewport) {
-    window.visualViewport.addEventListener('resize', hideOnMove);
-    window.visualViewport.addEventListener('scroll', hideOnMove, {passive: true});
-  }
+  const hideOnMove=()=>{if(isOpen&&Date.now()-openTime>500)hidePop()};
+  window.addEventListener('resize',hideOnMove);
+  window.addEventListener('scroll',hideOnMove,{passive:true,capture:true});
+  if(window.visualViewport){window.visualViewport.addEventListener('resize',hideOnMove);window.visualViewport.addEventListener('scroll',hideOnMove,{passive:true})}
 }
 
 function ensureCancel(){
