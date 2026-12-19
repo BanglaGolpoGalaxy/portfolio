@@ -1,5 +1,5 @@
-const CACHE_NAME='flower-calc-v15';
-const ASSETS=['./','./index.html','./style.css','./script.js','./manifest.json','./icon-192.png','./icon-512.png'];
+const CACHE_NAME='flower-calc-v31';
+const ASSETS=['./','./index.html','./guide.html','./style.css','./script.js','./manifest.json','./icon-192.png','./icon-512.png'];
 
 self.addEventListener('install',event=>{
   event.waitUntil(
