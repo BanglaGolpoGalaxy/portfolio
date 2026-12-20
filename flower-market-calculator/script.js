@@ -73,12 +73,9 @@ let calcData=null,editId=null,histCache=null,viewDate=dateKey();
 let wasteEnabled=storeGet(WASTE_ON_KEY)!=='false';
 const pending=()=>calcData!==null;
 
-/* === 30-day valid list === */
 function getValidDays(){
   const arr=[];
-  for(let i=0;i<KEEP_DAYS;i++){
-    arr.push(dateKey(Date.now()-i*DAY_MS));
-  }
+  for(let i=0;i<KEEP_DAYS;i++)arr.push(dateKey(Date.now()-i*DAY_MS));
   return arr;
 }
 
@@ -115,14 +112,12 @@ function injectWasteToggle(){
   const parent=inp.parentNode;
   const wrap=document.createElement('div');wrap.className='waste-wrap';
   parent.insertBefore(wrap,inp);wrap.appendChild(inp);
-  
   const btn=document.createElement('div');
   btn.id='wasteTglBtn';btn.className='waste-tgl-btn';
   btn.setAttribute('role','button');btn.setAttribute('tabindex','-1');
   wrap.appendChild(btn);
 
   btn.addEventListener('pointerdown',e=>{e.preventDefault()});
-
   btn.addEventListener('click',e=>{
     e.preventDefault();e.stopPropagation();
     if(btn.classList.contains('disabled'))return;
@@ -133,7 +128,6 @@ function injectWasteToggle(){
     else setWasteValue(0);
     inp.blur();
   });
-
   inp.addEventListener('input',()=>{
     const v=Number(inp.value)||0;
     wasteEnabled=v!==0;
@@ -201,7 +195,7 @@ function restoreDraft(){
   }catch(e){storeRemove(DRAFT_KEY)}
 }
 
-/* === History (auto delete > 30 days) === */
+/* === History === */
 function loadHist(){
   if(histCache)return histCache;
   const raw=storeGet(HISTORY_KEY);if(!raw)return histCache=[];
@@ -224,11 +218,13 @@ function saveHist(a){
 }
 function delHist(id){saveHist(loadHist().filter(h=>h.id!==id));renderHist();updateCount()}
 function updateCount(){const e=$('#historyCount');if(e)e.textContent=loadHist().length}
+
+/* 🔑 Current viewed day-wise count (fix fake count issue) */
 function updateTypeTabCounts(){
   const all=loadHist();
   TYPES.forEach(t=>{
     const el=document.getElementById('stCount-'+t.id);
-    if(el)el.textContent=all.filter(h=>h.typeId===t.id).length;
+    if(el)el.textContent=all.filter(h=>h.typeId===t.id&&h.date===viewDate).length;
   });
 }
 function updateTypeTabsUI(activeId){
@@ -236,7 +232,7 @@ function updateTypeTabsUI(activeId){
 }
 function getStatus(h){const t=h.totalPrice,r=h.received!=null?h.received:t,df=r-t;if(Math.abs(df)<.5)return{cls:'paid',text:'পেইড',amount:''};if(df>0)return{cls:'refund',text:'পাবো',amount:'₹'+fmt1(df)};return{cls:'due',text:'বাকি',amount:'₹'+fmt1(-df)}}
 
-/* === Calculate (No bag rounding logic; exact bag weight preserved) === */
+/* === Calculate === */
 $('#btnCalculate')?.addEventListener('click',()=>{
   if(pending())return toast('আগের হিসাব সেভ বা বাতিল করুন');
   const rw=Number($('#rawWeight')?.value),rt=Number($('#rate')?.value);
@@ -291,7 +287,7 @@ $('#btnSave')?.addEventListener('click',()=>{
   clearCalc('partial');$('#rawWeight')?.focus();
 });
 
-/* === Render history — newest first, serial descending, 30-day day-nav === */
+/* === Render History === */
 function renderHist(){
   const activeId=getTypeId();
   const activeObj=getTypeObj(activeId);
@@ -315,7 +311,7 @@ function renderHist(){
   if(clearBtn){clearBtn.disabled=typeAll.length===0;clearBtn.textContent=`${activeObj.bn} মুছুন`}
 
   if(arr.length===0){
-    if(emptyEl){emptyEl.style.display='block';emptyEl.innerHTML=`<span class="empty-icon">📭</span>${activeObj.icon} ${esc(activeObj.bn)}-তে এখনো কোনো হিসাব নেই`}
+    if(emptyEl){emptyEl.style.display='block';emptyEl.innerHTML=`<span class="empty-icon">📭</span>${activeObj.icon} ${esc(activeObj.bn)}-তে ${dateLabel(viewDate)} কোনো হিসাব নেই`}
     if(wrapEl)wrapEl.style.display='none';
     if(totalsEl)totalsEl.style.display='none';
     if(actionsEl)actionsEl.style.display='none';
@@ -362,22 +358,27 @@ function renderHist(){
   set('#printMeta',`${activeObj.icon} ${activeObj.bn} — ${dateLabel(viewDate)} | ${dd(mn)}${dd(mn)!==dd(mx)?' → '+dd(mx):''} | ${arr.length}টি`);
 }
 
+/* 🔑 FIXED: robust day shifting using setDate */
 function shiftDay(delta){
-  const valid=getValidDays();
-  const idx=valid.indexOf(viewDate);
-  const next=idx+delta;
-  if(next>=0&&next<valid.length){viewDate=valid[next];renderHist()}
+  const d=new Date(viewDate+'T00:00:00');
+  d.setDate(d.getDate()+delta);
+  const newDk=dateKey(d.getTime());
+  const todayDk=dateKey();
+  const oldestDk=dateKey(Date.now()-(KEEP_DAYS-1)*DAY_MS);
+  if(newDk>todayDk||newDk<oldestDk)return;
+  viewDate=newDk;
+  renderHist();
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('#dayPrev'))shiftDay(-1);
   if(e.target.closest('#dayNext'))shiftDay(1);
 });
 
-/* === Session tab (delegation) === */
+/* === Session tab === */
 document.addEventListener('click',e=>{
   const tab=e.target.closest?.('.session-tab');
   if(!tab||!tab.closest?.('.session-tabs'))return;
-  const typeId=tab.dataset.type;
+  const typeId=tab.dataset.type||normTypeId(tab.dataset.session);
   if(!typeId||!TYPE_BY_ID[typeId])return;
   e.preventDefault();e.stopPropagation();
   setTypeId(typeId);rememberType(typeId);
@@ -467,7 +468,7 @@ $('#btnShareWA')?.addEventListener('click',()=>{
 
 $('#btnPrint')?.addEventListener('click',()=>window.print());
 
-/* Contact */
+/* Contact (harmless if not present) */
 const cM=document.getElementById('contactModal');
 document.getElementById('openContactBtn')?.addEventListener('click',()=>cM?.classList.add('show'));
 document.getElementById('closeContactBtn')?.addEventListener('click',()=>cM?.classList.remove('show'));
@@ -571,7 +572,7 @@ function forceSessionTabs(){
   const header=card.querySelector('.history-header');if(!header)return;
   let tabs=card.querySelector('.session-tabs');
   if(!tabs){tabs=document.createElement('div');tabs.className='session-tabs';tabs.id='sessionTabs';header.insertAdjacentElement('afterend',tabs)}
-  tabs.innerHTML=TYPES.map(t=>`<button type="button" class="session-tab" data-type="${t.id}">${t.icon} ${t.bn} <span class="st-count" id="stCount-${t.id}">0</span></button>`).join('');
+  tabs.innerHTML=TYPES.map(t=>`<button type="button" class="session-tab" data-type="${t.id}" data-session="${t.bn}">${t.icon} ${t.bn} <span class="st-count" id="stCount-${t.id}">0</span></button>`).join('');
 }
 function forceDayNav(){
   const card=$('#historyView')?.querySelector('.card');if(!card)return;
