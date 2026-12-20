@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0b0f19">
 <title>ব্যবহারের গাইড | ফুল বাজার ক্যালকুলেটর</title>
-<meta name="description" content="ফুল বাজার ক্যালকুলেটর ব্যবহারের সহজ নিয়মাবলী ও গাইড।">
+<meta name="description" content="ফুল বাজার ক্যালকুলেটর ব্যবহারের সহজ নিয়মাবলী, সেভ, বাতিল ও হিস্ট্রি এডিট করার গাইড।">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://banglagolpogalaxy.github.io/portfolio/flower-market-calculator/guide.html">
 <link rel="icon" type="image/png" href="./icon-512.png">
@@ -20,9 +20,34 @@
   .guide-card p,.guide-card li{font-size:12.5px;color:#334155;line-height:1.75;font-weight:500}
   .guide-card ul,.guide-card ol{padding-left:18px;margin-top:4px}
   .guide-card li{margin-bottom:5px}
+  .guide-card ul ul{margin-top:4px}
   .ex-box{background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:8px 10px;font-size:12px;color:#3730a3;font-weight:700;margin-top:8px}
+  .note-box{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:8px 10px;font-size:12px;color:#065f46;font-weight:700;margin-top:8px}
   .back-btn{display:block;text-align:center;padding:10px;background:linear-gradient(135deg,#4f46e5,#3730a3);color:#fff;border-radius:10px;text-decoration:none;font-weight:800;font-size:13px;margin-bottom:12px;box-shadow:0 6px 15px -5px rgba(79,70,229,.55)}
-  .guide-feedback-wrap{text-align:center;margin-top:18px}
+
+  /* Custom Calculator Promo */
+  .custom-promo{
+    background:linear-gradient(135deg,#312e81,#1e1b4b);
+    border:1px solid rgba(251,191,36,.45);
+    border-radius:14px;padding:14px 16px;margin-bottom:14px;
+    color:#e0e7ff;box-shadow:0 10px 25px -10px rgba(0,0,0,.7);
+    position:relative;overflow:hidden;
+  }
+  .custom-promo::before{
+    content:"";position:absolute;top:-30px;right:-30px;width:100px;height:100px;
+    background:radial-gradient(circle,rgba(251,191,36,.35),transparent 70%);
+  }
+  .custom-promo .promo-badge{
+    display:inline-block;font-size:10px;font-weight:800;
+    background:rgba(251,191,36,.18);color:#fde68a;
+    padding:3px 10px;border-radius:20px;margin-bottom:6px;
+    border:1px solid rgba(251,191,36,.35);
+  }
+  .custom-promo h3{font-size:14px;font-weight:800;color:#fde68a;margin-bottom:5px}
+  .custom-promo p{font-size:12px;line-height:1.7;color:#c7d2fe;font-weight:500;margin:0}
+
+  /* Big Feedback Button */
+  .guide-feedback-wrap{text-align:center;margin-top:10px}
   .guide-feedback-btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
     width:100%;max-width:340px;padding:14px 20px;
@@ -74,19 +99,43 @@
   </div>
 
   <div class="guide-card">
-    <h2>📜 ৪. হিস্ট্রি, বাকি ও মোট হিসাব</h2>
+    <h2>💾 ৪. সেভ ও বাতিলের নিয়ম</h2>
     <ul>
-      <li>প্রতিটি হিসাব <strong>রজনী</strong> ও <strong>গাঁদা লুজ</strong>-এর আলাদা পেজে সেভ হয়।</li>
-      <li>উপরে ◀ ও ▶ দিয়ে গত ৩০ দিনের (১ মাস) যেকোনো দিনের হিসাব দেখা যায়। ৩০ দিনের পুরনো দিন অটো মুছে যায়।</li>
-      <li>টেবিলের ⋮ বাটনে ক্লিক করে টাকা নেওয়া (পেমেন্ট), বাকি বা ফেরত (পাবো) আপডেট করা যায়।</li>
-      <li>নিচে মোট কাঁচামাল, মোট পাকা ওজন, গড় দর, মোট পেমেন্ট, বাকি ও সর্বমোট দাম দেখা যায়।</li>
+      <li><strong>✔ হিস্ট্রিতে যোগ করুন:</strong> চাপলে হিসাবটি বর্তমান ধরন (রজনী / গাঁদা লুজ) ও আজকের তারিখে সেভ হবে। শুধু <strong>নাম</strong> ও <strong>মোট ওজন</strong> ঘর খালি হবে; দাম, ব্যাগ ও বর্জ্যের মান থেকে যাবে।</li>
+      <li><strong>✖ বাতিল:</strong> চাপলে চলমান হিসাব বাতিল হবে, হিস্ট্রিতে সেভ হবে না, ইনপুট ঘরের লেখা মুছবে না এবং ফর্ম আবার এডিটযোগ্য হয়ে যাবে।</li>
     </ul>
+    <div class="note-box">ℹ️ হিস্ট্রিতে যোগ করার সময় আলাদা করে কোনো পেমেন্ট এডিট না করলে অ্যাপটি স্বয়ংক্রিয়ভাবে সম্পূর্ণ টাকা পরিশোধ (Paid) ধরে নেয়। পরে দরকার হলে হিস্ট্রি থেকে বাকি বা পাওনা এডিট করা যায়।</div>
   </div>
 
   <div class="guide-card">
-    <h2>📱 ৫. অফলাইন ও ইনস্টল (PWA)</h2>
+    <h2>✏️ ৫. হিস্ট্রি এডিট ও টাকা আপডেট</h2>
+    <ol>
+      <li><strong>📜 হিস্ট্রি</strong> ট্যাবে যান, ধরন (রজনী/গাঁদা লুজ) ও ◀ ▶ দিয়ে দিন বাছুন।</li>
+      <li>যে এন্ট্রি এডিট করবেন তার ডানদিকে <strong>⋮</strong> বাটনে চাপুন।</li>
+      <li>পপআপে যা যা করতে পারবেন:
+        <ul>
+          <li><strong>নাম পরিবর্তন/ডিলিট:</strong> নাম ঘরে নতুন নাম লিখুন বা মুছে দিন।</li>
+          <li><strong>টাকা কম/বেশি নিলে:</strong> “টাকা নিল (₹)” ঘরে আসল টাকার পরিমাণ লিখুন। খালি রাখলে সম্পূর্ণ পরিশোধ ধরা হবে।</li>
+          <li><strong>স্ট্যাটাস:</strong> সবুজ = Paid, কমলা = বাকি, নীল = পাবো।</li>
+          <li><strong>মিটিয়ে দিন:</strong> এক ক্লিকে সম্পূর্ণ টাকা পরিশোধ ধরে নেবে।</li>
+          <li><strong>সেভ:</strong> পরিবর্তন সেভ হবে ও মোট হিসাব আপডেট হবে।</li>
+          <li><strong>🗑️:</strong> পুরো এন্ট্রি স্থায়ীভাবে ডিলিট হবে।</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+
+  <div class="guide-card">
+    <h2>📱 ৬. অফলাইন ও ইনস্টল (PWA)</h2>
     <p>এই অ্যাপটি একবার খুললে ইন্টারনেট ছাড়াই চলে। Chrome-এর মেনু থেকে <strong>“Install app” / “Add to Home screen”</strong> করে রাখলে ফোনে সাধারণ অ্যাপের মতো আইকন তৈরি হবে।</p>
     <p><strong>ব্যাকআপ:</strong> গুরুত্বপূর্ণ হিসাব মাঝে মাঝে 📤 শেয়ার বাটন দিয়ে WhatsApp-এ পাঠিয়ে রাখুন।</p>
+  </div>
+
+  <!-- কাস্টম ক্যালকুলেটর প্রোমো -->
+  <div class="custom-promo">
+    <span class="promo-badge">✨ কাস্টম ক্যালকুলেটর সার্ভিস</span>
+    <h3>আপনার ব্যবসার জন্য কি আলাদা ক্যালকুলেটর দরকার?</h3>
+    <p>আপনার নিজের মতো নিয়ম, ফিচার বা হিসাব পদ্ধতি দিয়ে কাস্টম ক্যালকুলেটর বানিয়ে নিতে চাইলে যোগাযোগ করুন। নিচের মতামত বক্সে জানান আপনার কী ধরনের ফিচার দরকার—সেটি অনুযায়ী ক্যালকুলেটর বানিয়ে দেওয়ার ব্যবস্থা করা হবে।</p>
   </div>
 
   <!-- বড় মতামত বাটন -->
@@ -107,7 +156,7 @@
     <form action="https://formspree.io/f/mpqowyld" method="POST">
       <input type="text" name="name" placeholder="আপনার নাম" required>
       <input type="email" name="email" placeholder="ইমেইল (ঐচ্ছিক)">
-      <textarea name="message" rows="4" placeholder="আপনার মতামত বা পরামর্শ লিখুন..." required></textarea>
+      <textarea name="message" rows="4" placeholder="কী ধরনের কাস্টম ক্যালকুলেটর দরকার বা আপনার মতামত লিখুন..." required></textarea>
       <button type="submit">পাঠিয়ে দিন</button>
     </form>
   </div>
@@ -119,6 +168,5 @@
   document.getElementById('closeContactBtn')?.addEventListener('click',()=>modal?.classList.remove('show'));
   modal?.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});
 </script>
-        <a href="https://banglagolpogalaxy.github.io/portfolio/sitemap.html" style="color:#7c5cff; text-decoration:none; margin:0 8px;">🗺️ সাইটম্যাপ</a>
 </body>
 </html>
